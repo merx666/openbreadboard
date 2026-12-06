@@ -1,13 +1,74 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://openbreadboard.online/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://openbreadboard.online/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://openbreadboard.online/en/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openbreadboard.online/" />
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
+    <loc>https://openbreadboard.online/en/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://openbreadboard.online/en/" />
+    <xhtml:link rel="alternate" hreflang="pl" href="https://openbreadboard.online/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://openbreadboard.online/" />
+    <lastmod>2026-12-06</lastmod>
   </url>
   <url>
     <loc>https://openbreadboard.online/modding.html</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
+    <loc>https://openbreadboard.online/features/</loc>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
+    <loc>https://openbreadboard.online/pcb-repair-simulator/</loc>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
+    <loc>https://openbreadboard.online/spice-circuit-simulation/</loc>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
+    <loc>https://openbreadboard.online/kicad-import/</loc>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
+    <loc>https://openbreadboard.online/gerber-export/</loc>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
+    <loc>https://openbreadboard.online/bom-cpl-generator/</loc>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
+    <loc>https://openbreadboard.online/electronics-repair-training/</loc>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
+    <loc>https://openbreadboard.online/ctf-challenges/</loc>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
+    <loc>https://openbreadboard.online/docs/</loc>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
+    <loc>https://openbreadboard.online/faq/</loc>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
+    <loc>https://openbreadboard.online/changelog/</loc>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
+    <loc>https://openbreadboard.online/blog/diagnostyka-zwarc-pcb-termowizja-spice/</loc>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
+    <loc>https://openbreadboard.online/blog/zimne-luty-mikropekniecia-rework-pcb/</loc>
+    <lastmod>2026-12-06</lastmod>
   </url>
 </urlset>

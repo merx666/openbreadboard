@@ -9,6 +9,7 @@
 // (app.html) where it has its own dedicated canvas.
 
 import { createEsp32DevScenario, createRaspberryPiPicoScenario, createArduinoUnoScenario, createRaspberryPiZeroScenario } from '../boards/presets';
+import { getLang } from '../i18n';
 import { Camera } from '../render/camera';
 import { buildConnectivity, type Conn } from '../connectivity';
 import { SUPPLIER_PARTS, type ComponentPart } from '../parts/catalog';
@@ -243,6 +244,7 @@ export class Hero3DViewer {
     if (this.hudEl) {
       if (comp) {
         const info = getComponentHudInfo(comp);
+        const isPl = getLang() === 'pl';
         this.hudEl.innerHTML = `
           <div class="hero-hud-header">
             <span class="hero-hud-ref">${escapeHtml(info.ref)}</span>
@@ -250,10 +252,10 @@ export class Hero3DViewer {
           </div>
           <div class="hero-hud-label">${escapeHtml(info.label)}</div>
           <div class="hero-hud-grid">
-            <div class="hero-hud-item"><span class="hero-hud-k">Package:</span> <span class="hero-hud-v">${escapeHtml(info.packageShape)}</span></div>
-            <div class="hero-hud-item"><span class="hero-hud-k">Pins:</span> <span class="hero-hud-v">${info.pinCount}</span></div>
-            <div class="hero-hud-item"><span class="hero-hud-k">Part / LCSC:</span> <span class="hero-hud-v">${escapeHtml(info.supplierPartId)}</span></div>
-            ${info.value ? `<div class="hero-hud-item"><span class="hero-hud-k">Value:</span> <span class="hero-hud-v">${escapeHtml(info.value)}</span></div>` : ''}
+            <div class="hero-hud-item"><span class="hero-hud-k">${isPl ? 'Obudowa:' : 'Package:'}</span> <span class="hero-hud-v">${escapeHtml(info.packageShape)}</span></div>
+            <div class="hero-hud-item"><span class="hero-hud-k">${isPl ? 'Piny:' : 'Pins:'}</span> <span class="hero-hud-v">${info.pinCount}</span></div>
+            <div class="hero-hud-item"><span class="hero-hud-k">${isPl ? 'Część / LCSC:' : 'Part / LCSC:'}</span> <span class="hero-hud-v">${escapeHtml(info.supplierPartId)}</span></div>
+            ${info.value ? `<div class="hero-hud-item"><span class="hero-hud-k">${isPl ? 'Wartość:' : 'Value:'}</span> <span class="hero-hud-v">${escapeHtml(info.value)}</span></div>` : ''}
           </div>
         `;
         this.hudEl.classList.add('active');

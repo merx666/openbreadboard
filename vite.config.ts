@@ -2,6 +2,7 @@ import { execSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { defineConfig, type Plugin } from 'vite';
 import { Marked } from 'marked';
+import { generateStaticSeoOutputs } from './src/seo/staticPages';
 
 // version + commit, shown in bug reports so a report can be matched to the build that produced it
 const version = (JSON.parse(readFileSync('package.json', 'utf8')) as { version: string }).version;
@@ -47,9 +48,19 @@ function moddingGuide(): Plugin {
   };
 }
 
+/** Emits /en/ mirror, Polish SEO landing/doc/blog pages, and complete sitemap.xml after bundling. */
+function seoStaticPages(): Plugin {
+  return {
+    name: 'seo-static-pages',
+    closeBundle() {
+      generateStaticSeoOutputs('dist');
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [moddingGuide()],
-  base: './',
+  plugins: [moddingGuide(), seoStaticPages()],
+  base: '/',
   define: { __APP_BUILD__: JSON.stringify(commit ? `${version}+${commit}` : version) },
   build: {
     target: 'es2022',

@@ -1,7 +1,7 @@
 import { getLang } from '../../i18n';
+import { trackEvent } from '../../lib/analytics';
 import { findPartById, searchSupplierParts } from '../../parts/catalog';
 import type { Board, Scenario } from '../../types';
-import { sfxWin } from '../audio';
 import { icon } from '../icons';
 
 export interface OrderModalContext {
@@ -48,15 +48,9 @@ function hashString(str: string): number {
 }
 
 export class OrderModalController {
-  private orderSubmitted = false;
-  private orderReceiptId = '';
-
   constructor(private ctx: OrderModalContext) {}
 
-  reset(): void {
-    this.orderSubmitted = false;
-    this.orderReceiptId = '';
-  }
+  reset(): void {}
 
   async getBoardBom(): Promise<BoardBomSummary> {
     const isPl = getLang() === 'pl';
@@ -258,6 +252,10 @@ export class OrderModalController {
       a.href = URL.createObjectURL(blob);
       a.download = `OpenBreadboard-${scenario.id}-Gerbers-RS274X.zip`;
       a.click();
+      trackEvent('gerber_export', {
+        component_count: board.components.length,
+        trace_count: board.traces.length,
+      });
       this.ctx.toast('Wygenerowano i pobrano pełną paczkę Gerber RS-274X (.zip)!', 'success');
     } catch (e) {
       this.ctx.toast(`Błąd generowania Gerber ZIP: ${e instanceof Error ? e.message : String(e)}`, 'danger');
@@ -272,106 +270,7 @@ export class OrderModalController {
     const modalPos = this.ctx.getModalPos();
     const root = this.ctx.modalRootEl;
 
-    if (this.orderSubmitted) {
-      root.innerHTML = `
-        <div class="modal-backdrop" id="order-close-bg">
-          <div class="modal order-modal" style="transform: translate3d(${modalPos[0]}px, ${modalPos[1]}px, 0); max-width: 640px; width: 95vw;">
-            <div class="modal-head" title="${isPl ? 'Przeciągnij okno' : 'Drag to move window'}">
-              <div class="row" style="gap:8px; align-items:center;">
-                <span style="color:var(--ok); display:flex;">${icon('check', 18)}</span>
-                <h2 style="margin:0">${isPl ? 'Płatność Potwierdzona · Zlecenie Przekazane' : 'Order Confirmed & Placed'}</h2>
-              </div>
-              <button class="btn ghost icon sm" id="order-close" title="${isPl ? 'Zamknij' : 'Close'}">${icon('x', 14)}</button>
-            </div>
-            <div style="padding: 20px; display: flex; flex-direction: column; gap: 16px;">
-              <div class="card" style="border-color: rgba(0, 230, 118, 0.4); background: rgba(0, 230, 118, 0.05); text-align: center; padding: 24px 16px;">
-                <div style="font-size: 38px; margin-bottom: 8px;">🚀</div>
-                <h3 style="margin: 0 0 6px 0; color: var(--ok); font-size: 20px;">
-                  ${isPl ? 'Twoja płytka trafiła do fabryki!' : 'Your PCB is in Production!'}
-                </h3>
-                <p style="margin: 0 0 12px 0; font-size: 14px; color: var(--text-2);">
-                  ${isPl 
-                    ? `Zlecenie <b>#${this.orderReceiptId}</b> zostało pomyślnie opłacone i zakolejkowane do naświetlania fotomaski oraz automatycznego montażu SMT w fabryce partnerskiej PCBWay / JLCPCB.` 
-                    : `Order <b>#${this.orderReceiptId}</b> has been successfully paid and scheduled for photo-imaging and automated SMT assembly at our PCBWay / JLCPCB partner facility.`}
-                </p>
-                <div class="badge pass" style="font-size: 13px; padding: 6px 14px; display: inline-flex;">
-                  ${isPl ? 'Status: W TRAKCIE REALIZACJI (24h PCB + 48h SMT)' : 'Status: IN PRODUCTION (24h PCB + 48h SMT)'}
-                </div>
-              </div>
-
-              <div class="card" style="display: flex; flex-direction: column; gap: 8px; font-size: 13px;">
-                <div class="row" style="justify-content: space-between;">
-                  <span class="muted">${isPl ? 'Numer zlecenia' : 'Order ID'}:</span>
-                  <span class="mono" style="font-weight: 600;">#${this.orderReceiptId}</span>
-                </div>
-                <div class="row" style="justify-content: space-between;">
-                  <span class="muted">${isPl ? 'Projekt PCB' : 'PCB Project'}:</span>
-                  <span>${this.ctx.esc(scenario.meta.title)}</span>
-                </div>
-                <div class="row" style="justify-content: space-between;">
-                  <span class="muted">${isPl ? 'Liczba sztuk' : 'Quantity'}:</span>
-                  <span>5 sztuk (Pakiet prototypowy)</span>
-                </div>
-                <div class="row" style="justify-content: space-between;">
-                  <span class="muted">${isPl ? 'Opłacona kwota' : 'Amount Paid'}:</span>
-                  <span style="font-weight: 700; color: var(--accent);">$${bom.totalUsd.toFixed(2)} USD (~${bom.totalPln.toFixed(2)} PLN)</span>
-                </div>
-                <div class="row" style="justify-content: space-between;">
-                  <span class="muted">${isPl ? 'Numer śledzenia przesyłki' : 'Tracking Number'}:</span>
-                  <span class="mono">DHL-EXP-${this.orderReceiptId}</span>
-                </div>
-              </div>
-
-              <div class="row" style="gap: 10px; justify-content: flex-end;">
-                <button class="btn sm ghost" id="btn-order-download-receipt">
-                  ${icon('download', 14)}
-                  <span>${isPl ? 'Pobierz Potwierdzenie (.json)' : 'Download Receipt (.json)'}</span>
-                </button>
-                <button class="btn sm" id="btn-order-reset">
-                  ${icon('plus', 14)}
-                  <span>${isPl ? 'Nowe Zamówienie' : 'New Order'}</span>
-                </button>
-                <button class="btn sm primary" id="btn-order-done">
-                  <span>${isPl ? 'Gotowe / Zamknij' : 'Done / Close'}</span>
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      `;
-
-      const closeModal = () => this.ctx.onClose();
-      root.querySelector('#order-close')?.addEventListener('click', closeModal);
-      root.querySelector('#btn-order-done')?.addEventListener('click', closeModal);
-      root.querySelector('#order-close-bg')?.addEventListener('click', (e) => {
-        if ((e.target as HTMLElement).id === 'order-close-bg') closeModal();
-      });
-      root.querySelector('#btn-order-reset')?.addEventListener('click', () => {
-        this.orderSubmitted = false;
-        void this.render();
-      });
-      root.querySelector('#btn-order-download-receipt')?.addEventListener('click', () => {
-        const receipt = {
-          orderId: this.orderReceiptId,
-          timestamp: new Date().toISOString(),
-          project: scenario.meta.title,
-          dimensions: `${board.w}x${board.h}mm`,
-          componentsCount: board.components.length,
-          totalUsd: bom.totalUsd,
-          totalPln: bom.totalPln,
-          tracking: `DHL-EXP-${this.orderReceiptId}`,
-          status: 'IN_FABRICATION',
-        };
-        const blob = new Blob([JSON.stringify(receipt, null, 2)], { type: 'application/json' });
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = `OpenBreadboard-Order-${this.orderReceiptId}.json`;
-        a.click();
-      });
-      return;
-    }
-
-    // Normal ordering / quotation view
+    // Fabrication preparation & CAM export view
     root.innerHTML = `
       <div class="modal-backdrop" id="order-close-bg">
         <div class="modal order-modal" style="transform: translate3d(${modalPos[0]}px, ${modalPos[1]}px, 0); width: min(1060px, 96vw); max-height: 90vh; display: flex; flex-direction: column;">
@@ -380,10 +279,10 @@ export class OrderModalController {
               <span style="color:var(--accent); display:flex;">${icon('cart', 20)}</span>
               <div>
                 <h2 style="margin:0; font-size: 16px; font-weight: 700;">
-                  ${isPl ? 'Zamówienie Fabrykacji PCB & Montaż SMT' : 'Order PCB Fabrication & SMT Assembly'}
+                  ${isPl ? 'Paczka Produkcyjna Gerber, BOM i CPL (SMT)' : 'PCB Fabrication Export: Gerber, BOM & CPL'}
                 </h2>
                 <div style="font-size: 11px; color: var(--text-2);">
-                  OpenBreadboard · ${isPl ? 'Współpraca z fabrykami PCBWay / JLCPCB / Magazynem LCSC' : 'Integrated with PCBWay / JLCPCB / LCSC Component Depot'}
+                  ${this.ctx.esc(scenario.meta.title)} · ${isPl ? 'Eksport CAM dla JLCPCB i PCBWay + orientacyjny kosztorys BOM' : 'CAM files for JLCPCB / PCBWay + reference BOM cost estimate'}
                 </div>
               </div>
             </div>
@@ -480,110 +379,70 @@ export class OrderModalController {
 
               </div>
 
-              <!-- RIGHT COLUMN: QUOTATION & CHECKOUT FORM -->
+              <!-- RIGHT COLUMN: QUOTATION & FABRICATION WORKFLOW -->
               <div style="display: flex; flex-direction: column; gap: 14px; min-width: 0;">
                 
-                <!-- Quotation breakdown card -->
+                <!-- Honest reference quotation breakdown card -->
                 <div class="card" style="margin: 0; padding: 14px 16px; background: var(--surface);">
                   <div class="card-title" style="margin-bottom: 10px; font-size: 13px; font-weight: 600; display: flex; justify-content: space-between;">
-                    <span>${isPl ? '💰 Kosztorys Fabrykacji & Montażu' : '💰 Fabrication & Assembly Quotation'}</span>
-                    <span style="color: var(--accent); font-weight: 700;">OpenBreadboard Direct</span>
+                    <span>${isPl ? '💰 Szacunkowy kosztorys (orientacyjny)' : '💰 Fabrication Cost Estimate (Reference)'}</span>
+                    <span style="color: var(--accent); font-weight: 700;">LCSC / CAM Est.</span>
                   </div>
 
                   <div style="display: flex; flex-direction: column; gap: 6px; font-size: 12px;">
                     <div class="row" style="justify-content: space-between;">
-                      <span>${isPl ? 'Laminat PCB (5 szt., 2-warstwy, 1.6mm FR4)' : 'PCB Fabrication (5 pcs, 2-layer FR4)'}:</span>
-                      <span style="font-weight: 600;">$${bom.fabCostUsd.toFixed(2)} USD (~8.50 PLN)</span>
+                      <span>${isPl ? 'Laminat PCB (orientacyjnie 5 szt., 2L FR4)' : 'Est. bare PCB (5 pcs, 2-layer FR4)'}:</span>
+                      <span style="font-weight: 600;">$${bom.fabCostUsd.toFixed(2)} USD</span>
                     </div>
                     <div class="row" style="justify-content: space-between;">
-                      <span>${isPl ? 'Komponenty magazyn LCSC / PCBWay' : 'Components (LCSC / PCBWay Depot)'}:</span>
+                      <span>${isPl ? 'Komponenty katalogowe LCSC (BOM na 1 szt.)' : 'LCSC Catalog Parts (BOM / board)'}:</span>
                       <span style="font-weight: 600;">$${bom.totalComponentsUsd.toFixed(2)} USD (~${(bom.totalComponentsUsd * 4.25).toFixed(2)} PLN)</span>
                     </div>
                     <div class="row" style="justify-content: space-between;">
-                      <span>${isPl ? 'Montaż automatyczny SMT + szablon pasty' : 'SMT Automated Assembly & Stencil'}:</span>
-                      <span style="font-weight: 600;">$${bom.assemblyCostUsd.toFixed(2)} USD (~63.75 PLN)</span>
+                      <span>${isPl ? 'Szacowany montaż SMT + szablon' : 'Est. SMT Assembly & Stencil'}:</span>
+                      <span style="font-weight: 600;">$${bom.assemblyCostUsd.toFixed(2)} USD</span>
                     </div>
                     
                     <div style="margin: 6px 0; border-top: 1px dashed var(--border);"></div>
 
                     <div class="row" style="justify-content: space-between; font-size: 14px; font-weight: 700;">
-                      <span>${isPl ? 'Łączny koszt szacunkowy' : 'Estimated Total'}:</span>
+                      <span>${isPl ? 'Orientacyjna suma szacunkowa' : 'Estimated Reference Total'}:</span>
                       <span style="color: var(--ok); font-size: 16px;">
                         $${bom.totalUsd.toFixed(2)} USD <span style="font-size: 12px; color: var(--text-2);">(~${bom.totalPln.toFixed(2)} PLN)</span>
                       </span>
                     </div>
-                    <div style="font-size: 10px; color: var(--muted); text-align: right;">
-                      ${isPl ? '*Zawiera kontrolę optyczną AOI i test elektryczny E-test.' : '*Includes AOI optical inspection and flying probe E-test.'}
+                    <div style="font-size: 11px; color: var(--text-2); line-height: 1.4;">
+                      ${isPl ? '*Ostateczną wycenę, wysyłkę i płatność realizujesz bezpośrednio na stronie wybranej fabryki po wgraniu paczki Gerber.' : '*Final quoting, shipping and payment are completed directly on your chosen PCB fab portal after uploading the files.'}
                     </div>
                   </div>
                 </div>
 
-                <!-- Shipping and payment checkout form -->
-                <div class="card" style="margin: 0; padding: 14px 16px; flex: 1; display: flex; flex-direction: column; gap: 10px;">
+                <!-- Honest fabrication prep guide -->
+                <div class="card" style="margin: 0; padding: 14px 16px; flex: 1; display: flex; flex-direction: column; gap: 12px;">
                   <div class="card-title" style="margin: 0; font-size: 13px; font-weight: 600;">
-                    ${isPl ? '🚚 Dane Dostawy i Płatność' : '🚚 Shipping Details & Checkout'}
+                    ${isPl ? '🏭 Przygotowanie do wysłania do fabryki' : '🏭 Fabrication Export Checklist'}
                   </div>
 
-                  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
-                    <div class="field" style="margin: 0;">
-                      <label style="font-size: 11px;">${isPl ? 'Imię i Nazwisko' : 'Full Name'}</label>
-                      <input type="text" id="order-name" value="Jan Kowalski" style="height: 28px; font-size: 12px;" />
-                    </div>
-                    <div class="field" style="margin: 0;">
-                      <label style="font-size: 11px;">Email</label>
-                      <input type="email" id="order-email" value="jan.kowalski@openbreadboard.online" style="height: 28px; font-size: 12px;" />
-                    </div>
-                  </div>
+                  <ol style="margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: var(--text-2); line-height: 1.5;">
+                    <li>${isPl ? 'Pobierz paczkę <b>Gerber RS-274X + Excellon (.zip)</b> wygenerowaną lokalnie z bieżącego projektu.' : 'Download the <b>Gerber RS-274X + Excellon (.zip)</b> package generated locally from this board.'}</li>
+                    <li>${isPl ? 'Pobierz arkusz <b>BOM (.csv)</b> z mapowaniem symboli LCSC/MPN.' : 'Download the <b>BOM (.csv)</b> sheet with LCSC/MPN part mapping.'}</li>
+                    <li>${isPl ? 'Pobierz plik <b>Centroid CPL (.csv)</b> ze współrzędnymi i rotacją elementów SMT.' : 'Download the <b>Centroid CPL (.csv)</b> Pick &amp; Place file.'}</li>
+                    <li>${isPl ? 'Wgraj pobrane pliki bezpośrednio w kreatorze wyceny JLCPCB lub PCBWay.' : 'Upload the exported package directly in the JLCPCB or PCBWay online quote tool.'}</li>
+                  </ol>
 
-                  <div class="field" style="margin: 0;">
-                    <label style="font-size: 11px;">${isPl ? 'Adres dostawy (Ulica i nr)' : 'Shipping Address'}</label>
-                    <input type="text" id="order-address" value="ul. Prosta 51 / 14" style="height: 28px; font-size: 12px;" />
-                  </div>
-
-                  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
-                    <div class="field" style="margin: 0;">
-                      <label style="font-size: 11px;">${isPl ? 'Kod pocztowy i Miasto' : 'Postal Code & City'}</label>
-                      <input type="text" id="order-city" value="00-838 Warszawa" style="height: 28px; font-size: 12px;" />
+                  <div style="margin-top: auto; display: flex; flex-direction: column; gap: 8px;">
+                    <button class="btn primary lg" id="btn-export-full-fab-pack" style="height: 38px; font-weight: 700; font-size: 13px; justify-content: center;">
+                      ${icon('download', 16)}
+                      <span>${isPl ? 'Pobierz pełną paczkę (.zip + BOM + CPL)' : 'Download Full Fab Pack (.zip + BOM + CPL)'}</span>
+                    </button>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                      <a href="https://cart.jlcpcb.com/quote" target="_blank" rel="noopener noreferrer" class="btn sm ghost" style="justify-content: center;">
+                        <span>${isPl ? 'Wgraj do JLCPCB ↗' : 'Upload to JLCPCB ↗'}</span>
+                      </a>
+                      <a href="https://www.pcbway.com/orderonline.aspx" target="_blank" rel="noopener noreferrer" class="btn sm ghost" style="justify-content: center;">
+                        <span>${isPl ? 'Wgraj do PCBWay ↗' : 'Upload to PCBWay ↗'}</span>
+                      </a>
                     </div>
-                    <div class="field" style="margin: 0;">
-                      <label style="font-size: 11px;">${isPl ? 'Kraj' : 'Country'}</label>
-                      <select id="order-country" style="height: 28px; font-size: 12px;">
-                        <option value="PL">Polska (PL)</option>
-                        <option value="DE">Germany (DE)</option>
-                        <option value="US">United States (US)</option>
-                        <option value="UK">United Kingdom (UK)</option>
-                      </select>
-                    </div>
-                  </div>
-
-                  <!-- Payment selector -->
-                  <div style="margin-top: 4px;">
-                    <label style="font-size: 11px; display: block; margin-bottom: 4px; color: var(--text-2);">
-                      ${isPl ? 'Wybierz metodę płatności:' : 'Payment Method:'}
-                    </label>
-                    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px;">
-                      <label style="display: flex; align-items: center; gap: 4px; font-size: 11px; background: var(--surface-2); padding: 6px 8px; border-radius: 4px; cursor: pointer; border: 1px solid var(--border);">
-                        <input type="radio" name="order-pay" value="stripe" checked />
-                        <span>💳 Karta</span>
-                      </label>
-                      <label style="display: flex; align-items: center; gap: 4px; font-size: 11px; background: var(--surface-2); padding: 6px 8px; border-radius: 4px; cursor: pointer; border: 1px solid var(--border);">
-                        <input type="radio" name="order-pay" value="blik" />
-                        <span>⚡ BLIK</span>
-                      </label>
-                      <label style="display: flex; align-items: center; gap: 4px; font-size: 11px; background: var(--surface-2); padding: 6px 8px; border-radius: 4px; cursor: pointer; border: 1px solid var(--border);">
-                        <input type="radio" name="order-pay" value="paypal" />
-                        <span>🅿️ PayPal</span>
-                      </label>
-                    </div>
-                  </div>
-
-                  <!-- Submit button -->
-                  <button class="btn primary lg" id="btn-submit-order" style="margin-top: 8px; height: 38px; font-weight: 700; font-size: 13px; background: linear-gradient(135deg, #ff6b00 0%, #ff8800 100%); border: none; color: white;">
-                    ${icon('check', 16)}
-                    <span>${isPl ? `Opłać i Przekaż do Produkcji ($${bom.totalUsd.toFixed(2)} USD)` : `Pay & Submit to Fabrication ($${bom.totalUsd.toFixed(2)} USD)`}</span>
-                  </button>
-                  <div style="font-size: 10px; color: var(--muted); text-align: center;">
-                    🔒 ${isPl ? 'Bezpieczne szyfrowanie SSL 256-bit · Gwarancja fabryczna OpenBreadboard' : '256-bit SSL encrypted checkout · OpenBreadboard Fab Warranty'}
                   </div>
 
                 </div>
@@ -607,21 +466,14 @@ export class OrderModalController {
     root.querySelector('#btn-order-export-gerber')?.addEventListener('click', () => void this.exportGerberZip());
     root.querySelector('#btn-order-export-bom')?.addEventListener('click', () => void this.exportBomCsv());
     root.querySelector('#btn-order-export-cpl')?.addEventListener('click', () => this.exportCplCsv());
-    root.querySelector('#btn-order-export-spice')?.addEventListener('click', () => this.ctx.exportSpice());
-
-    // Submit order
-    root.querySelector('#btn-submit-order')?.addEventListener('click', () => {
-      const name = (root.querySelector<HTMLInputElement>('#order-name')?.value ?? '').trim();
-      const addr = (root.querySelector<HTMLInputElement>('#order-address')?.value ?? '').trim();
-      if (!name || !addr) {
-        this.ctx.toast(isPl ? 'Wypełnij dane adresowe do wysyłki' : 'Please provide shipping name and address', 'warn');
-        return;
-      }
-      this.orderReceiptId = 'LB-2026-' + Math.floor(100000 + Math.random() * 900000);
-      this.orderSubmitted = true;
-      sfxWin();
-      this.ctx.toast(isPl ? `Zamówienie #${this.orderReceiptId} opłacone i przekazane do montażu SMT!` : `Order #${this.orderReceiptId} confirmed and sent to SMT assembly!`, 'success');
-      void this.render();
+    root.querySelector('#btn-order-export-spice')?.addEventListener('click', () => {
+      this.ctx.exportSpice();
+      trackEvent('spice_export', { element_count: board.components.length });
+    });
+    root.querySelector('#btn-export-full-fab-pack')?.addEventListener('click', async () => {
+      await this.exportGerberZip();
+      await this.exportBomCsv();
+      this.exportCplCsv();
     });
   }
 }

@@ -5,6 +5,7 @@ import { unpackText } from '../crypto';
 import type { FaultClass } from '../faults';
 import { dist, transform4 } from '../geom';
 import { getLang, t as i18n, setLang, translateScenario } from '../i18n';
+import { trackEvent, trackOncePerSession } from '../lib/analytics';
 import { FlexField, settleIntermittents, updateIntermittents } from '../intermittent';
 import { fmtOhm, fmtSI, marking, padWorld } from '../model';
 import type { ModBoard } from '../mods/mods';
@@ -331,6 +332,7 @@ export class PcbApp {
     try {
       this.renderer = await WebGPURenderer.create(this.canvas);
     } catch (err) {
+      trackOncePerSession('app_launch_no_webgpu', 'app_launch', { has_webgpu: false, board: 'unsupported' });
       this.showWebGpuError(err instanceof Error ? err.message : String(err));
       return;
     }
@@ -345,11 +347,35 @@ export class PcbApp {
     }
     if (params.has('feedback')) this.showFeedback = true;
 
-    // Load from URL hash if present (#s=...)
+    const BOARD_QUERY_ALIASES: Record<string, string> = {
+      esp32: 'preset-esp32-devkit',
+      pico: 'preset-rpi-pico',
+      arduino: 'preset-arduino-uno',
+      zero: 'preset-rpi-zero',
+      buck: 'preset-dcdc-buck',
+      ecu: 'preset-automotive-ecu',
+      reform: 'demo-mnt-reform2-mb30',
+      jetson: 'demo-antmicro-jetson-nano-bb',
+    };
+
+    // Load from URL hash if present (#s=...) or ?board= deep link
     const loadedHash = await this.tryLoadFromHash();
     if (!loadedHash) {
-      this.loadScenario(this.scenarios[0]);
+      const boardParam = params.get('board')?.trim().toLowerCase();
+      const targetId = boardParam ? (BOARD_QUERY_ALIASES[boardParam] ?? boardParam) : null;
+      const boardIdx = targetId ? this.scenarios.findIndex((s) => s.id.toLowerCase() === targetId) : -1;
+      if (boardIdx >= 0) {
+        await this.openScenario(boardIdx, false);
+      } else {
+        this.loadScenario(this.scenarios[0]);
+      }
     }
+
+    trackOncePerSession('bench', 'app_launch', {
+      has_webgpu: true,
+      board: this.activeScenario.id,
+      lang: getLang(),
+    });
 
     this.bindEvents();
     if (this.showBoards || this.showFeedback) this.renderModal();
@@ -551,10 +577,10 @@ export class PcbApp {
               <span>${getLang() === 'pl' ? 'Kreator CAD' : 'PCB Creator'}</span>
             </button>
 
-            <!-- Order PCB Prototype / Fabrication -->
-            <button class="btn success order-pcb-btn" id="btn-order-pcb" title="${getLang() === 'pl' ? 'Zamów fabrykację płytki PCB i montaż SMT' : 'Order PCB Fabrication & SMT Assembly'}" style="background: linear-gradient(135deg, #ff6b00 0%, #ff8800 100%); color: #fff; border: none; font-weight: 600; box-shadow: 0 2px 6px rgba(255,107,0,0.3);">
-              ${icon('cart', 14)}
-              <span>${getLang() === 'pl' ? 'Zamów Produkcję PCB' : 'Order PCB Prototype'}</span>
+            <!-- Gerber / BOM / Fabrication Export -->
+            <button class="btn success order-pcb-btn" id="btn-order-pcb" title="${getLang() === 'pl' ? 'Eksport paczki Gerber, BOM, CPL i kosztorys fabrykacji' : 'Export Gerber RS-274X, BOM, CPL and fab estimate'}" style="background: linear-gradient(135deg, #ff6b00 0%, #ff8800 100%); color: #fff; border: none; font-weight: 600; box-shadow: 0 2px 6px rgba(255,107,0,0.3);">
+              ${icon('download', 14)}
+              <span>${getLang() === 'pl' ? 'Eksport Gerber / BOM' : 'Gerber & BOM Export'}</span>
             </button>
 
             <span class="topbar-divider"></span>
@@ -1018,7 +1044,7 @@ export class PcbApp {
   }
 
   /** Opens a scenario, fetching a demo board on first use. */
-  private async openScenario(idx: number) {
+  private async openScenario(idx: number, trackStart = true) {
     const seq = ++this.openScenarioSeq;
     let sc = this.scenarios[idx];
     const meta = this.presetStubs.get(sc);
@@ -1074,6 +1100,12 @@ export class PcbApp {
     }
     if (seq !== this.openScenarioSeq) return;
     this.loadScenario(sc);
+    if (trackStart) {
+      trackEvent('repair_challenge_started', {
+        board_id: sc.id,
+        difficulty: sc.meta.difficulty,
+      });
+    }
   }
 
   private refreshScenarioSelect() {
@@ -1167,6 +1199,7 @@ export class PcbApp {
     this.tutorialOpen = true;
     this.tutorialStep = 0;
     this.renderUI();
+    trackEvent('documentation_read', { doc_section: 'tutorial' });
   }
 
   private pushUndo() {
@@ -1693,6 +1726,7 @@ export class PcbApp {
     a.click();
     URL.revokeObjectURL(url);
     const stubs = nl.report.filter((r) => r.source === 'stub').length;
+    trackEvent('spice_export', { element_count: nl.circuit.elements.length });
     this.toast(`Exported SPICE netlist: ${nl.circuit.elements.length} elements${stubs ? `, ${stubs} unmodelled parts as hi-Z stubs` : ''}.`, 'success');
   }
 
@@ -1721,6 +1755,11 @@ export class PcbApp {
       localStorage.setItem('pcbfix_solved', JSON.stringify([...this.solvedIds]));
       this.refreshScenarioSelect();
       sfxWin();
+      trackOncePerSession(`solved:${this.activeScenario.id}`, 'repair_challenge_completed', {
+        board_id: this.activeScenario.id,
+        moves: this.moves,
+        has_flag: true,
+      });
       this.toast(`Flag captured: ${res.flag}`, 'success');
 
       const { completeTicket, getCurrentRank, getTicketByScenarioId, getWorkshopProfile } = await import('../tickets/tickets');
@@ -1745,6 +1784,11 @@ export class PcbApp {
       this.toast('Checks pass, but the circuit is not the reference design — a fault is still hiding in there.', 'warn');
     } else if (res.allPassed && !this.activeScenario.lock) {
       sfxWin();
+      trackOncePerSession(`solved:${this.activeScenario.id}`, 'repair_challenge_completed', {
+        board_id: this.activeScenario.id,
+        moves: this.moves,
+        has_flag: false,
+      });
       this.toast('All checks green. The board is alive.', 'success');
     } else {
       sfxClick();
@@ -1933,6 +1977,7 @@ export class PcbApp {
       this.showHelp = next;
       this.modalPos = [0, 0];
       this.renderModal();
+      if (next) trackEvent('documentation_read', { doc_section: 'help_modal' });
     });
     q('#btn-panel-toggle').addEventListener('click', () => {
       this.panelOpen = !this.panelOpen;
@@ -2075,6 +2120,9 @@ export class PcbApp {
       const bytes = new Uint8Array(await f.arrayBuffer());
       const { importScenarioOrPcb } = await import('../io/kicad');
       const sc = importScenarioOrPcb(f.name, bytes);
+      const lower = f.name.toLowerCase();
+      const format = lower.endsWith('.kicad_pcb') ? 'kicad_pcb' : lower.endsWith('.brd') ? 'brd' : 'pcbfix';
+      trackEvent('kicad_import', { format });
       this.scenarios.push(sc);
       this.loadScenario(sc);
       this.toast(`Loaded ${sc.meta.title} (${sc.board.components.length} parts, ${sc.board.traces.length} traces)`, 'success');

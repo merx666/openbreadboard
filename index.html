@@ -3,31 +3,34 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>OpenBreadboard — Studio PCB i Symulator SPICE Online</title>
-    <meta name="description" content="Projektuj płytki PCB, symuluj obwody w SPICE i diagnozuj usterki 3D w przeglądarce. Multimetr, oscyloskop, termowizja i katalog części LCSC/PCBWay." />
+    <title>OpenBreadboard — Studio PCB i Symulator Napraw SPICE Online</title>
+    <meta name="description" content="Darmowy, open-source symulator naprawy elektroniki i studio PCB 3D w przeglądarce. SPICE/MNA, termowizja, import KiCad (.kicad_pcb) oraz eksport Gerber RS-274X, BOM i CPL." />
     <meta name="robots" content="index, follow" />
     <meta name="theme-color" content="#070709" />
     <link rel="canonical" href="https://openbreadboard.online/" />
+    <link rel="alternate" hreflang="pl" href="https://openbreadboard.online/" />
+    <link rel="alternate" hreflang="en" href="https://openbreadboard.online/en/" />
+    <link rel="alternate" hreflang="x-default" href="https://openbreadboard.online/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="OpenBreadboard" />
     <meta property="og:locale" content="pl_PL" />
     <meta property="og:locale:alternate" content="en_US" />
     <meta property="og:url" content="https://openbreadboard.online/" />
-    <meta property="og:title" content="OpenBreadboard — Studio PCB i Symulator SPICE Online" />
-    <meta property="og:description" content="Projektuj płytki PCB, symuluj obwody w SPICE i diagnozuj usterki 3D w przeglądarce. Multimetr, oscyloskop, termowizja i katalog części LCSC/PCBWay." />
+    <meta property="og:title" content="OpenBreadboard — Studio PCB i Symulator Napraw SPICE Online" />
+    <meta property="og:description" content="Darmowy symulator naprawy elektroniki i studio PCB 3D w przeglądarce. SPICE/MNA, termowizja, import KiCad oraz eksport Gerber RS-274X, BOM i CPL." />
     <meta property="og:image" content="https://openbreadboard.online/og-openbreadboard.png" />
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Interaktywne studio projektowania PCB 3D OpenBreadboard z symulatorem SPICE, multimetrem i kamerą termowizyjną" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="OpenBreadboard — Studio PCB i Symulator SPICE Online" />
-    <meta name="twitter:description" content="Projektuj płytki PCB, symuluj obwody w SPICE i diagnozuj usterki 3D w przeglądarce. Multimetr, oscyloskop, termowizja i katalog części LCSC/PCBWay." />
+    <meta name="twitter:title" content="OpenBreadboard — Studio PCB i Symulator Napraw SPICE Online" />
+    <meta name="twitter:description" content="Darmowy symulator naprawy elektroniki i studio PCB 3D w przeglądarce. SPICE/MNA, termowizja, import KiCad i eksport Gerber." />
     <meta name="twitter:image" content="https://openbreadboard.online/og-openbreadboard.png" />
     <meta name="twitter:image:alt" content="Interaktywne studio projektowania PCB 3D OpenBreadboard z symulatorem SPICE, multimetrem i kamerą termowizyjną" />
-    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
-    <link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png" />
-    <link rel="manifest" href="./app.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/icons/icon-180.png" />
+    <link rel="manifest" href="/app.webmanifest" />
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -40,13 +43,14 @@
           "inLanguage": ["pl", "en"]
         },
         {
-          "@type": "WebApplication",
+          "@type": "SoftwareApplication",
           "@id": "https://openbreadboard.online/#app",
           "name": "OpenBreadboard",
           "url": "https://openbreadboard.online/",
           "installUrl": "https://openbreadboard.online/app.html",
+          "codeRepository": "https://github.com/merx666/openbreadboard",
           "inLanguage": ["pl", "en"],
-          "description": "Interaktywne środowisko projektowania, symulacji SPICE i diagnostyki płytek drukowanych PCB w przeglądarce z podglądem 3D, bazą części LCSC/PCBWay oraz wirtualnym laboratorium pomiarowym.",
+          "description": "Otwarte studio projektowania PCB, symulator obwodów SPICE/MNA oraz wirtualny warsztat naprawy elektroniki w przeglądarce z importem KiCad i eksportem Gerber RS-274X.",
           "applicationCategory": "DesignApplication",
           "applicationSubCategory": "PCB CAD & SPICE Circuit Simulator",
           "operatingSystem": "Any (WebGPU Browser)",
@@ -54,6 +58,11 @@
           "softwareVersion": "0.1.0",
           "license": "https://www.apache.org/licenses/LICENSE-2.0",
           "isAccessibleForFree": true,
+          "author": {
+            "@type": "Person",
+            "name": "merx666",
+            "url": "https://github.com/merx666"
+          },
           "offers": {
             "@type": "Offer",
             "price": "0",
@@ -61,32 +70,60 @@
           },
           "screenshot": "https://openbreadboard.online/og-openbreadboard.png",
           "featureList": [
-            "Symulacja obwodów MNA oraz nieliniowy solver SPICE w czasie rzeczywistym",
+            "Symulacja obwodów MNA oraz nieliniowy solver SPICE z eksportem .cir",
             "Multimetr cyfrowy 6000 zliczeń, oscyloskop cyfrowy i zasilacz laboratoryjny z OCP",
-            "Kamera termowizyjna IR, zamrażacz, izopropanol IPA i stacja lutownicza hot-air",
+            "Kamera termowizyjna 2D IR, zamrażacz, alkohol IPA i stacja lutownicza hot-air",
             "Import projektów KiCad (.kicad_pcb) oraz OpenBoardView (.brd)",
-            "Katalog podzespołów LCSC / PCBWay i eksport Gerber RS-274X / BOM / CPL",
-            "Kryptograficznie weryfikowane wyzwania naprawcze Hardware CTF"
-          ],
-          "author": {
-            "@type": "Person",
-            "name": "merx666",
-            "url": "https://github.com/merx666"
-          },
-          "sameAs": [
-            "https://github.com/merx666/openbreadboard"
+            "Katalog podzespołów LCSC/PCBWay, generator BOM i Centroid CPL (SMT)",
+            "Eksport produkcyjny Gerber RS-274X oraz plików wierceń Excellon (.zip)",
+            "Kryptograficzne wyzwania naprawcze CTF dla płytek otwartego sprzętu (MNT Reform 2, Jetson Nano)"
           ]
         },
         {
-          "@type": "SoftwareSourceCode",
-          "@id": "https://openbreadboard.online/#source",
-          "name": "openbreadboard",
-          "codeRepository": "https://github.com/merx666/openbreadboard",
-          "programmingLanguage": ["TypeScript", "WGSL", "WebGPU"],
-          "license": "https://www.apache.org/licenses/LICENSE-2.0",
-          "targetProduct": {
-            "@id": "https://openbreadboard.online/#app"
-          }
+          "@type": "FAQPage",
+          "@id": "https://openbreadboard.online/#faq",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "Czy OpenBreadboard jest całkowicie darmowy i open-source?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Tak. OpenBreadboard jest oprogramowaniem open-source wydanym na licencji Apache-2.0. Wszystkie funkcje projektowania, symulacji MNA/SPICE, importu KiCad oraz eksportu Gerber RS-274X, BOM i CPL są darmowe i dostępne bez zakładania konta."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Jakiej przeglądarki potrzebuje warsztat 3D?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Interaktywny warsztat (/app.html) wykorzystuje WebGPU — działa natywnie w Google Chrome i Microsoft Edge od wersji 113+, Safari 26+ (macOS/iOS 26+) oraz Firefox 141+ (Windows) i 145+ (Mac Apple Silicon). Interaktywny podgląd 3D na stronie głównej działa w Canvas2D w każdej przeglądarce."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Jakie pliki można zaimportować i wyeksportować w OpenBreadboard?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Możesz importować projekty KiCad (.kicad_pcb), pliki boardview (.brd), własne scenariusze (.pcbfix.json) i paczki modów (.zip). Wyeksportujesz kompletną paczkę produkcyjną Gerber RS-274X + Excellon (.zip), zestawienie części BOM (.csv z numerami LCSC), współrzędne montażowe SMT CPL (.csv) oraz netlistę SPICE (.cir) zgodną z ngspice."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Czy moje projekty płytek są wysyłane na serwer?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Nie. Zarówno renderer WebGPU, solvery MNA i SPICE, jak i generator plików Gerber/BOM/CPL działają lokalnie w pamięci Twojej przeglądarki. Żadne pliki .kicad_pcb ani wyniki symulacji nie są przesyłane na zewnętrzne serwery."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Czy wygenerowana paczka Gerber nadaje się do zamówienia w JLCPCB lub PCBWay?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Tak. Eksport generuje warstwy miedzi Top/Bottom, soldermaskę, sitodruk, obrys płytki (Edge Cuts) i pliki wierceń Excellon zgodnie ze standardem RS-274X, wraz z dopasowanymi arkuszami BOM i CPL gotowymi do wgrania bezpośrednio w formularzach wyceny JLCPCB i PCBWay."
+              }
+            }
+          ]
         }
       ]
     }
@@ -96,39 +133,55 @@
     <a class="skip" href="#main">Przejdź do treści</a>
 
     <header class="nav">
-      <a class="logo" href="./" aria-label="OpenBreadboard — strona główna"><span data-mark></span><span class="wordmark">OpenBreadboard</span></a>
+      <a class="logo" href="/" aria-label="OpenBreadboard — strona główna"><span data-mark></span><span class="wordmark">OpenBreadboard</span></a>
       <nav aria-label="Sekcje">
         <a href="#bench">Warsztat</a>
         <a href="#faults">Usterki</a>
         <a href="#boards">Płytki</a>
         <a href="#challenges">Wyzwania</a>
-        <a href="./modding.html">Mody</a>
+        <a href="/docs/">Dokumentacja</a>
+        <a href="/modding.html">Mody</a>
       </nav>
-      <a class="btn primary small" href="./app.html?action=new-board">Uruchom Studio PCB</a>
+      <div class="nav-actions">
+        <a class="nav-util lang-link" href="/en/" hreflang="en" title="English version">EN</a>
+        <a class="nav-util" href="https://github.com/merx666/openbreadboard" target="_blank" rel="noopener noreferrer" data-analytics="github-repo" data-placement="header">★ GitHub</a>
+        <a class="btn primary small" id="nav-open-bench" href="/app.html">Otwórz warsztat</a>
+      </div>
     </header>
 
     <main id="main">
       <!-- hero -->
       <section class="hero">
         <div class="hero-copy">
-          <p class="eyebrow">&gt; studio projektowania &amp; symulacji pcb</p>
-          <h1>Zaprojektuj i Przetestuj Własną Płytkę PCB w Przeglądarce</h1>
+          <p class="eyebrow">&gt; studio pcb &amp; symulator napraw elektroniki w przeglądarce</p>
+          <h1>Projektuj PCB, Symuluj SPICE i Naprawiaj Usterki w 3D.</h1>
           <p class="lede">
-            Interaktywne środowisko projektowe z symulacją SPICE w czasie rzeczywistym, biblioteką komponentów LCSC/PCBWay i podglądem 3D.
-            Twórz unikalne obwody od zera, rozmieszczaj elementy z bazy dostawców lub badaj i diagnozuj gotowe projekty sprzętowe.
+            Otwarte środowisko inżynierskie w przeglądarce: nieliniowy solver SPICE/MNA, kamera termowizyjna, multimetr i oscyloskop oraz import KiCad (.kicad_pcb) i eksport paczek Gerber RS-274X z BOM i CPL.
           </p>
           <div class="cta">
-            <a class="btn primary" href="./app.html?action=new-board">Uruchom Studio PCB (Stwórz Własną Płytkę) <span aria-hidden="true">→</span></a>
-            <a class="btn ghost" href="./app.html?boards=1">Zobacz Gotowe Projekty (ESP32, Pico, Arduino)</a>
+            <a class="btn primary" id="hero-cta-primary" href="/app.html">Otwórz warsztat naprawczy <span aria-hidden="true">→</span></a>
+            <a class="btn ghost" id="hero-cta-secondary" href="/app.html?boards=1">Rozpocznij wyzwanie naprawcze</a>
+            <a class="btn ghost" href="https://github.com/merx666/openbreadboard" target="_blank" rel="noopener noreferrer" data-analytics="github-star" data-placement="hero">
+              <span aria-hidden="true">★</span>
+              <span id="hero-cta-github-lbl">Wesprzyj projekt gwiazdką na GitHub</span>
+            </a>
           </div>
-          <p class="req">Działa w Chrome, Edge 113+, Safari 26+ (WebGPU). Błyskawiczny start bez instalacji.</p>
+          <p class="micro" id="hero-micro">Darmowy i open-source (Apache-2.0) · Działa lokalnie w przeglądarce (WebGPU) · Zero rejestracji</p>
+          <p class="req">Wymagane WebGPU: Chrome / Edge 113+, Safari 26+ lub Firefox 141+ (Windows) / 145+ (Apple Silicon). Podgląd 3D powyżej działa w Canvas2D w każdej przeglądarce.</p>
+          <nav class="quick-strip" aria-label="Szybkie skróty">
+            <span class="quick-lbl" id="quick-label">Szybkie akcje:</span>
+            <a id="quick-kicad" href="/kicad-import/">Importuj projekt KiCad</a>
+            <a id="quick-gerber" href="/gerber-export/">Eksportuj Gerber i BOM</a>
+            <a id="quick-create" href="/app.html?action=new-board">Stwórz własną płytkę</a>
+            <a id="quick-mod" href="/modding.html">Przewodnik po modach</a>
+          </nav>
         </div>
 
         <figure class="hero-shot">
           <div class="frame">
             <div class="frame-bar">
               <i></i><i></i><i></i>
-              <span id="hero-frame-title">OpenBreadboard — interaktywne studio 3D PCB</span>
+              <span id="hero-frame-title">OpenBreadboard — podgląd 3D PCB</span>
               <div class="hero-3d-toolbar">
                 <button type="button" class="hero-bar-btn active" id="hero-btn-orbit" title="Włącz / wyłącz automatyczny obrót 3D">⟳ Obrót 3D</button>
                 <button type="button" class="hero-bar-btn" id="hero-btn-top" title="Widok z góry / Top view">Góra (Top)</button>
@@ -139,21 +192,21 @@
                   <option value="pico">Raspberry Pi Pico (RP2040)</option>
                   <option value="arduino">Arduino Uno R3 (5V/3.3V)</option>
                   <option value="zero">Raspberry Pi Zero 2 W</option>
-                  <option value="reform">MNT Reform 2 (Laptop · 530 parts)</option>
+                  <option value="reform">MNT Reform 2 (Laptop · 529 parts)</option>
                   <option value="jetson">Antmicro Jetson Nano (392 parts)</option>
                 </select>
-                <a class="hero-bar-btn hero-bar-open" href="./app.html?action=new-board" title="Otwórz studio projektowe PCB">▶ Studio PCB</a>
+                <a class="hero-bar-btn hero-bar-open" id="hero-open-board-link" href="/app.html?board=esp32" title="Otwórz wybraną płytkę w warsztacie WebGPU">▶ Warsztat</a>
               </div>
             </div>
             <div class="hero-canvas-container" style="position: relative; width: 100%; height: clamp(340px, 48vw, 560px); background: #070709; overflow: hidden; cursor: grab;">
               <canvas id="hero-3d-canvas" role="img" aria-label="Interaktywny model 3D płytki drukowanej PCB w OpenBreadboard" style="width: 100%; height: 100%; display: block;"></canvas>
               <div id="hero-3d-loader" class="hero-3d-loader" aria-live="polite"></div>
               <div class="hero-3d-hint">
-                <span id="hero-3d-hint-text">🖱️ Przeciągnij myszą lub palcem, aby swobodnie obracać płytkę w 3D · Kółko myszy: zoom</span>
+                <span id="hero-3d-hint-text">🖱️ Przeciągnij myszą lub palcem, aby obracać płytkę w 3D · Kółko: zoom · Najedź na element</span>
               </div>
             </div>
           </div>
-          <figcaption id="hero-figcaption">Interaktywny model 3D otwartej płytki drukowanej w OpenBreadboard: swobodny obrót w 3D, inspekcja ścieżek, padów i elementów SMD/THT przed symulacją.</figcaption>
+          <figcaption id="hero-figcaption">Interaktywny model 3D otwartych płytek (ESP32, Pico, Arduino, MNT Reform 2, Jetson Nano) — obracaj laminat i sprawdzaj numery części LCSC przed wejściem do warsztatu.</figcaption>
         </figure>
       </section>
 
@@ -165,47 +218,70 @@ seq   S5 → S4 → S3 → S0 ...........  0.0 mA
 S0    +5V +3V3 +1V2 up ............ 10.3 mA
 S0    loads settle ................ 16.2 mA
 ok    board alive</code></pre>
-        <p class="term-note">Projekt płytki uruchamiający się w silniku symulacji OpenBreadboard. Analiza szyn zasilania, prądu rozruchu i stabilności sygnałów w czasie rzeczywistym.</p>
+        <p class="term-note">Sekwencja rozruchu płyty głównej w silniku SPICE + PWR OpenBreadboard: pobór prądu na liniach G3H → S5 → S0 w czasie rzeczywistym.</p>
+      </section>
+
+      <!-- how it works -->
+      <section id="how-it-works" class="section">
+        <p class="eyebrow">&gt; od pomiaru do gotowej płytki</p>
+        <h2>Jak działa warsztat w trzech krokach.</h2>
+        <div class="steps-grid">
+          <article class="step-card">
+            <span class="step-num">01</span>
+            <h3>Wybierz płytkę lub wgraj KiCad / .brd</h3>
+            <p>Uruchom gotowe płytki edukacyjne (ESP32, Pico, Arduino, TPS54302, ECU), realny laptop MNT Reform 2 (529 elementów) albo zaimportuj własny projekt .kicad_pcb lub .brd.</p>
+          </article>
+          <article class="step-card">
+            <span class="step-num">02</span>
+            <h3>Mierz, termowizuj i naprawiaj w fizyce SPICE</h3>
+            <p>Użyj multimetru 6000 zliczeń, oscyloskopu, zasilacza z OCP, kamery IR, zamrażacza i stacji hot-air, aby znaleźć zwarcia MLCC, zimne luty lub mikropęknięcia laminatu.</p>
+          </article>
+          <article class="step-card">
+            <span class="step-num">03</span>
+            <h3>Zweryfikuj naprawę lub wyeksportuj do fabryki</h3>
+            <p>Przejdź kryptograficzne testy CTF topologii obwodu lub pobierz kompletną paczkę produkcyjną: Gerber RS-274X + Excellon (.zip), BOM (.csv), Centroid CPL (.csv) oraz netlistę SPICE (.cir).</p>
+          </article>
+        </div>
       </section>
 
       <!-- the bench -->
       <section id="bench" class="section">
         <p class="eyebrow">&gt; wirtualne laboratorium pomiarowe</p>
-        <h2>Profesjonalne przyrządy badawcze i pomiarowe.</h2>
-        <p class="section-lede">Wszystkie narzędzia inżynierskie, po które sięga projektant i elektronik — z pełnymi prawami fizyki i realistycznymi ograniczeniami.</p>
+        <h2>Przyrządy serwisowe podłączone do realnego solvera.</h2>
+        <p class="section-lede">Multimetr, oscyloskop, zasilacz i termowizja reagują bezpośrednio na topologię połączeń, spadki napięć, moc traconą I²R i ruch laminatu.</p>
         <div class="cards">
           <article class="card">
             <span class="card-ic" data-icon="meter"></span>
-            <h3>Multimetr cyfrowy</h3>
-            <p>Miernik o zakresie 6000 zliczeń: impedancja wejściowa 10&nbsp;MΩ, rezystancja przejścia sond, test diody. Pomiar pojemności w układzie zawyża odczyt. Zakres 10&nbsp;A działa wyłącznie w szeregu.</p>
+            <h3>Multimetr cyfrowy (6000 zliczeń)</h3>
+            <p>Impedancja wejściowa 10&nbsp;MΩ, rezystancja przejścia sond, test diody w układzie i poza nim oraz zakres prądowy 10&nbsp;A działający wyłącznie w szeregu.</p>
           </article>
           <article class="card">
             <span class="card-ic" data-icon="power"></span>
-            <h3>Zasilacz laboratoryjny</h3>
-            <p>Rzeczywisty prąd rozruchu: czuwanie, uśpienie, praca. Ograniczenie prądowe (OCP) oraz wstrzykiwanie napięcia, by zbadać reakcję termiczną i odpowiedź dynamiczną obwodu.</p>
+            <h3>Zasilacz laboratoryjny &amp; OCP</h3>
+            <p>Monitoruj prąd rozruchu na kolejnych stanach S5–S0, ustawiaj próg ograniczenia prądowego (100&nbsp;mA / 500&nbsp;mA) i wstrzykuj 1&nbsp;V / 3.3&nbsp;V / 5&nbsp;V na podejrzaną gałąź.</p>
             <svg class="viz" viewBox="0 0 220 56" aria-hidden="true"><path d="M2 52 H40 V44 H80 V36 H120 V12 H218" class="viz-amber"/></svg>
           </article>
           <article class="card">
             <span class="card-ic" data-icon="scope"></span>
-            <h3>Oscyloskop cyfrowy</h3>
-            <p>Analiza narastania napięć zasilania i odpowiedzi impulsowej. Badanie kluczowania przetwornic DC-DC, tętnień szyn i generatorów zegarowych.</p>
+            <h3>Oscyloskop cyfrowy (Roll / Auto)</h3>
+            <p>Obserwuj narastanie napięć przy starcie regulatorów, kluczowanie przetwornic buck TPS54302, tętnienia szyn zasilania i linie zegarowe.</p>
             <svg class="viz" viewBox="0 0 220 56" aria-hidden="true"><path d="M2 46 H22 V12 H52 V46 H82 V12 H112 V46 H142 V12 H172 V46 H202 V12 H218" class="viz-yellow"/></svg>
           </article>
           <article class="card">
             <span class="card-ic" data-icon="snow"></span>
-            <h3>Kamera termowizyjna</h3>
-            <p>Prawdziwy obraz w podczerwieni: czysta cyna ma niską emisyjność. Zamrażacz w sprayu, alkohol izopropylowy (IPA) i podgląd rozkładu temperatur na powierzchni laminatu.</p>
+            <h3>Kamera termowizyjna 2D &amp; IPA</h3>
+            <p>Obliczanie nagrzewania Joule’a (I²R) z emisyjnością IR (goła cyna odbija chłód otoczenia), parowanie alkoholu IPA, kalafonia i zamrażacz w sprayu.</p>
             <svg class="viz" viewBox="0 0 220 56" aria-hidden="true"><defs><radialGradient id="hot"><stop offset="0" stop-color="#fff3b0"/><stop offset=".35" stop-color="#ff8a3d"/><stop offset=".7" stop-color="#7a1fa2"/><stop offset="1" stop-color="#1b1446" stop-opacity="0"/></radialGradient></defs><rect x="2" y="4" width="216" height="48" rx="6" fill="#1b1446"/><circle cx="140" cy="28" r="34" fill="url(#hot)"/></svg>
           </article>
           <article class="card">
             <span class="card-ic" data-icon="iron"></span>
-            <h3>Lutowanie i rework</h3>
-            <p>Kolba lutownicza, stacja hot-air, podgrzewacz dolny. Wymiana i lutowanie komponentów z bazy LCSC, rola topnika i odprowadzanie ciepła przez płaszczyzny miedzi.</p>
+            <h3>Lutownica, Hot-Air i Podgrzewacz</h3>
+            <p>Profile 350&nbsp;°C / 400&nbsp;°C (z topnikiem lub na sucho), dolny podgrzewacz 120–150&nbsp;°C, wymiana części z katalogu LCSC, cięcie ścieżek skalpelem i mostkowanie drucikiem.</p>
           </article>
           <article class="card">
             <span class="card-ic" data-icon="target"></span>
-            <h3>Widok płytki (Boardview &amp; 3D)</h3>
-            <p>Obie strony laminatu, rzut 2D lub pełny obrót 3D. Kliknij element, by zobaczyć bieg jego ścieżek i netlistę. Wyszukuj setki części jednym naciśnięciem klawisza.</p>
+            <h3>Boardview 2D/3D, X-Ray &amp; Mody</h3>
+            <p>Widok Top/Bottom/Both w WebGPU, podświetlanie całych sieci netlisty, warstwa X-Ray, paczki modów społecznościowych ZIP oraz generator własnych płytek PCB.</p>
           </article>
         </div>
       </section>
@@ -213,15 +289,14 @@ ok    board alive</code></pre>
       <!-- faults -->
       <section id="faults" class="section split">
         <div>
-          <p class="eyebrow">&gt; testy odporności i usterki</p>
-          <h2>Diagnostyka problemów i rzeczywiste awarie.</h2>
+          <p class="eyebrow">&gt; diagnostyka usterek z fizyką</p>
+          <h2>Usterki, które zachowują się jak na prawdziwym laminacie.</h2>
           <p class="section-lede">
-            Testuj niezawodność projektów PCB w warunkach granicznych lub rozwiązuj laboratoryjne zadania diagnostyczne.
-            Usterki mają realną głębokość fizyczną i reagują na temperaturę oraz nacisk mechaniczny.
+            Każde uszkodzenie wpływa na rozpływ prądów, mapę cieplną i zachowanie pod naciskiem mechanicznym lub po zmianie temperatury.
           </p>
         </div>
         <ul class="tags" aria-label="Rodzaje usterek i testów">
-          <li>zwarty kondensator MLCC</li><li>upływność kondensatora</li><li>osad po zalaniu cieczą</li><li>utleniona miedź</li>
+          <li>zwarty kondensator MLCC</li><li>upływność kondensatora</li><li>osad po zalaniu cieczą</li><li>utleniona ścieżka miedzi</li>
           <li>przebity układ scalony</li><li>uszkodzony stabilizator LDO</li><li>rozjechana rezystancja</li><li>oporowy zimny lut</li>
           <li>przerwa po nagrzaniu</li><li>przewodzi tylko po dociśnięciu</li><li>upływność termiczna</li><li>zerwany pad lutowniczy</li>
           <li>pęknięcie od szoku termicznego</li><li>odwrotna polaryzacja</li>
@@ -231,34 +306,99 @@ ok    board alive</code></pre>
       <!-- boards -->
       <section id="boards" class="section split">
         <div>
-          <p class="eyebrow">&gt; baza projektów i komponentów</p>
-          <h2>Twórz własne płytki lub badaj otwarte projekty.</h2>
+          <p class="eyebrow">&gt; otwarty sprzęt &amp; własne projekty</p>
+          <h2>Pracuj na znanych płytkach lub wgraj swój KiCad.</h2>
           <p class="section-lede">
-            OpenBreadboard to kreator własnych płytek PCB zintegrowany z biblioteką części LCSC / PCBWay oraz importem projektów KiCad (.kicad_pcb) i boardview (.brd).
-            Silnik automatycznie mapuje netlistę, przetwornice i szyny zasilania, a następnie symuluje zachowanie obwodu w SPICE.
+            Wbudowana biblioteka obejmuje układy ESP32 DevKit V1, Arduino Uno R3, Raspberry Pi Pico, Pi Zero 2 W, przetwornicę TPS54302, ECU 12V oraz realne otwarte konstrukcje: laptop MNT Reform 2 (529 elementów) i Antmicro Jetson Nano Baseboard (392 elementy).
           </p>
           <p class="section-lede">
-            Zaprojektowałeś płytkę? Spakuj projekt, schemat i listę elementów jako <a href="./modding.html">modyfikację</a> lub wyeksportuj do fabrykacji.
+            Stwórz płytkę od zera w kreatorze z katalogiem LCSC/PCBWay, wyeksportuj pliki Gerber/BOM/CPL lub zapakuj własny przypadek serwisowy jako <a href="/modding.html">Mody</a>.
           </p>
         </div>
         <div class="honest">
-          <p class="eyebrow">&gt; rzetelna symulacja spice</p>
-          <h3>Każda wartość ma inżynieryjne źródło.</h3>
+          <p class="eyebrow">&gt; rzetelna symulacja spice / mna</p>
+          <h3>Jawne modele zamiast marketingowej magii.</h3>
           <p>
-            Parametry elementów pochodzą bezpośrednio z not katalogowych producentów i modeli SPICE. Wszelkie przybliżenia są wyraźnie sygnalizowane,
-            a symulator umożliwia kalibrację parametrów w oparciu o fizyczne pomiary laboratoryjne.
+            Szybki solver MNA rozwiązuje duże płytki w czasie rzeczywistym, a tryb SPICE + PWR modeluje regulatory, diody i stany przejściowe z eksportem do ngspice (.cir). Elementy bez pełnego modelu są wyraźnie oznaczane jako hi-Z stub.
           </p>
+        </div>
+      </section>
+
+      <!-- audience -->
+      <section id="audience" class="section">
+        <p class="eyebrow">&gt; dla kogo jest openbreadboard</p>
+        <h2>Praktyczny warsztat dla nauki, serwisu i open hardware.</h2>
+        <div class="persona-grid">
+          <article class="persona-card">
+            <span class="persona-tag">STUDENCI &amp; HOBBYŚCI</span>
+            <h3>Nauka diagnostyki bez palenia drogiego sprzętu</h3>
+            <p>Przećwicz obsługę multimetru w układzie, lokalizowanie zwarć na liniach 3.3&nbsp;V i podstawy lutowania SMD przed pierwszym podejściem z fizyczną stacją hot-air.</p>
+          </article>
+          <article class="persona-card">
+            <span class="persona-tag">SERWISANCI &amp; INŻYNIEROWIE</span>
+            <h3>Podgląd .kicad_pcb / .brd i szybka analiza szyn</h3>
+            <p>Sprawdź połączenia sieciowe na obu stronach laminatu, prześledź sekwencję zasilania w SPICE i przygotuj czyste pliki produkcyjne Gerber RS-274X + BOM + CPL.</p>
+          </article>
+          <article class="persona-card">
+            <span class="persona-tag">WYKŁADOWCY &amp; AUTORZY CTF</span>
+            <h3>Wyzwania naprawcze chronione topologią SHA-256</h3>
+            <p>Wstrzyknij kontrolowane usterki w projekt i zablokuj flagę PCB{...} kryptograficznie na wzorcu sprawnej płytki — uczniowie rozwiązują zadania prosto w linku URL.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- honest comparison -->
+      <section id="comparison" class="section">
+        <p class="eyebrow">&gt; uczciwe porównanie</p>
+        <h2>Gdzie OpenBreadboard wygrywa, a gdzie sięgasz po KiCad.</h2>
+        <p class="section-lede">OpenBreadboard nie zastępuje pełnego schematu i wielowarstwowego routingu dużego CAD-a desktopowego — uzupełnia go jako interaktywne laboratorium pomiarowe i generator szybkich prototypów.</p>
+        <div class="compare-wrap">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th>Możliwość</th>
+                <th>OpenBreadboard</th>
+                <th>Klasyczny EDA (KiCad)</th>
+                <th>Kursy wideo / artykuły</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Start w przeglądarce bez instalacji</td>
+                <td>Tak (WebGPU + lokalny zapis)</td>
+                <td>Wymaga instalacji desktopowej</td>
+                <td>Tak, ale wyłącznie bierny odbiór</td>
+              </tr>
+              <tr>
+                <td>Interaktywne zwarcia, zimne luty i termowizja IR</td>
+                <td>Tak — z fizyką I²R, IPA i hot-air</td>
+                <td>Brak symulacji usterek serwisowych</td>
+                <td>Brak możliwości pomiaru na własnej ręce</td>
+              </tr>
+              <tr>
+                <td>Import .kicad_pcb i eksport Gerber + BOM + CPL + .cir</td>
+                <td>Tak (2-warstwowe płytki i CAM)</td>
+                <td>Pełne wielowarstwowe EDA + DRC</td>
+                <td>Nie dotyczy</td>
+              </tr>
+              <tr>
+                <td>Kryptograficzna weryfikacja zadań naprawczych (CTF)</td>
+                <td>Tak — deterministyczna flaga SHA-256</td>
+                <td>Brak</td>
+                <td>Quizy tekstowe bez weryfikacji obwodu</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </section>
 
       <!-- challenges -->
       <section id="challenges" class="section challenge">
         <div class="challenge-copy">
-          <p class="eyebrow">&gt; wyzwania inżynieryjne</p>
-          <h2>Projektuj zagadki. Zablokuj flagę. Dziel się linkiem.</h2>
+          <p class="eyebrow">&gt; wyzwania inżynieryjne &amp; ctf</p>
+          <h2>Zaprojektuj zagadkę. Zablokuj flagę. Wyślij link.</h2>
           <p class="section-lede">
-            Twórz wyzwania CTF oparte na elektronice: wprowadź celowe usterki i zablokuj flagę kryptograficzną na poprawnym stanie obwodu.
-            Flaga szyfrowana jest topologią połączeń — odblokuje ją wyłącznie realna, poprawna naprawa.
+            Każda zagadka weryfikuje realny stan obwodu i porównuje topologię z płytką wzorcową — pominięcie zwarcia lub zostawienie resztek topnika zostanie wykryte przez testy końcowe.
           </p>
         </div>
         <pre class="term small" role="img" aria-label="Przykładowa weryfikacja zagadki PCB CTF w terminalu: naprawa TP1 i odblokowanie flagi"><code>$ verify
@@ -270,22 +410,68 @@ $ verify
 ✓ flaga zdobyta: PCB{…}</code></pre>
       </section>
 
+      <!-- faq -->
+      <section id="faq" class="section">
+        <p class="eyebrow">&gt; najczęstsze pytania</p>
+        <h2>FAQ — wymagania, prywatność i formaty plików.</h2>
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary>Czy OpenBreadboard jest całkowicie darmowy i open-source?</summary>
+            <p>Tak. OpenBreadboard jest oprogramowaniem open-source wydanym na licencji Apache-2.0. Wszystkie funkcje projektowania, symulacji MNA/SPICE, importu KiCad oraz eksportu Gerber RS-274X, BOM i CPL są darmowe i dostępne bez zakładania konta.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Jakiej przeglądarki potrzebuje warsztat 3D?</summary>
+            <p>Interaktywny warsztat (/app.html) wykorzystuje WebGPU — działa natywnie w Google Chrome i Microsoft Edge od wersji 113+, Safari 26+ (macOS/iOS 26+) oraz Firefox 141+ (Windows) i 145+ (Mac Apple Silicon). Interaktywny podgląd 3D na stronie głównej działa w Canvas2D w każdej przeglądarce.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Jakie pliki można zaimportować i wyeksportować w OpenBreadboard?</summary>
+            <p>Możesz importować projekty KiCad (.kicad_pcb), pliki boardview (.brd), własne scenariusze (.pcbfix.json) i paczki modów (.zip). Wyeksportujesz kompletną paczkę produkcyjną Gerber RS-274X + Excellon (.zip), zestawienie części BOM (.csv z numerami LCSC), współrzędne montażowe SMT CPL (.csv) oraz netlistę SPICE (.cir) zgodną z ngspice.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Czy moje projekty płytek są wysyłane na serwer?</summary>
+            <p>Nie. Zarówno renderer WebGPU, solvery MNA i SPICE, jak i generator plików Gerber/BOM/CPL działają lokalnie w pamięci Twojej przeglądarki. Żadne pliki .kicad_pcb ani wyniki symulacji nie są przesyłane na zewnętrzne serwery.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Czy wygenerowana paczka Gerber nadaje się do zamówienia w JLCPCB lub PCBWay?</summary>
+            <p>Tak. Eksport generuje warstwy miedzi Top/Bottom, soldermaskę, sitodruk, obrys płytki (Edge Cuts) i pliki wierceń Excellon zgodnie ze standardem RS-274X, wraz z dopasowanymi arkuszami BOM i CPL gotowymi do wgrania bezpośrednio w formularzach wyceny JLCPCB i PCBWay.</p>
+          </details>
+        </div>
+      </section>
+
       <!-- final CTA -->
       <section class="final">
-        <h2>Zaprojektuj swoją pierwszą płytkę PCB już teraz.</h2>
-        <a class="btn primary" href="./app.html?action=new-board">Uruchom Studio PCB (Stwórz Własną Płytkę) <span aria-hidden="true">→</span></a>
+        <h2>Uruchom wirtualny stół pomiarowy i sprawdź pierwszą płytkę.</h2>
+        <div class="cta" style="justify-content: center;">
+          <a class="btn primary" href="/app.html">Otwórz warsztat naprawczy <span aria-hidden="true">→</span></a>
+          <a class="btn ghost" id="final-github-cta" href="https://github.com/merx666/openbreadboard" target="_blank" rel="noopener noreferrer" data-analytics="github-star" data-placement="footer">Kod źródłowy na GitHub</a>
+        </div>
       </section>
     </main>
 
     <footer class="foot">
       <span class="logo small"><span data-mark></span><span class="wordmark">OpenBreadboard</span></span>
-      <span class="muted">OpenBreadboard · Interaktywne Projektowanie i Symulacja PCB · <span data-year></span></span>
-      <a href="./app.html?action=new-board">Uruchom Studio PCB</a>
-      <a href="./app.html?boards=1">Katalog Płytek</a>
-      <a href="./modding.html">Dokumentacja &amp; Mody</a>
-      <a href="./app.html?feedback">Zgłoś opinię</a>
+      <span class="muted">OpenBreadboard · Open-Source Studio PCB &amp; Symulator Napraw · Apache-2.0 · <span data-year></span></span>
+      <div class="foot-links">
+        <a href="/app.html">Warsztat 3D</a>
+        <a href="/app.html?boards=1">Katalog płytek</a>
+        <a href="/features/">Funkcje</a>
+        <a href="/pcb-repair-simulator/">Symulator napraw</a>
+        <a href="/spice-circuit-simulation/">Symulacja SPICE</a>
+        <a href="/kicad-import/">Import KiCad</a>
+        <a href="/gerber-export/">Eksport Gerber</a>
+        <a href="/bom-cpl-generator/">BOM i CPL</a>
+        <a href="/ctf-challenges/">Wyzwania CTF</a>
+        <a href="/docs/">Dokumentacja</a>
+        <a href="/faq/">FAQ</a>
+        <a href="/changelog/">Zmiany</a>
+        <a href="/modding.html">Modyfikacje</a>
+        <a href="/blog/diagnostyka-zwarc-pcb-termowizja-spice/">Poradnik SPICE &amp; IR</a>
+        <a href="/en/" hreflang="en">English (/en/)</a>
+        <a href="https://github.com/merx666/openbreadboard" target="_blank" rel="noopener noreferrer" data-analytics="github-repo" data-placement="footer">GitHub</a>
+        <a href="/app.html?feedback">Zgłoś błąd</a>
+      </div>
     </footer>
 
-    <script type="module" src="./src/home/main.ts"></script>
+    <script type="module" src="/src/home/main.ts"></script>
   </body>
 </html>

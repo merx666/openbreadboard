@@ -12,9 +12,23 @@
 </p>
 
 <p align="center">
-  <b><a href="https://openbreadboard.online/app.html">▶ Uruchom warsztat online (openbreadboard.online)</a></b> ·
-  <a href="https://github.com/merx666/openbreadboard">Repozytorium GitHub</a> ·
-  <a href="./rea-analysis/REA_ANALYSIS_REPORT.md">Raport Inżynierii Wstecznej REA</a>
+  <a href="https://openbreadboard.online/app.html"><b>▶ Try the app (openbreadboard.online)</b></a> ·
+  <a href="https://openbreadboard.online/docs/">Documentation</a> ·
+  <a href="https://openbreadboard.online/features/">Features</a> ·
+  <a href="https://github.com/merx666/openbreadboard">View source</a> ·
+  <a href="https://github.com/merx666/openbreadboard/issues">Report issue</a> ·
+  <a href="./CONTRIBUTING.md">Contribute</a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/merx666/openbreadboard/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/merx666/openbreadboard/ci.yml?branch=main&label=CI" alt="CI Status"></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-orange" alt="Apache-2.0 License"></a>
+  <a href="https://openbreadboard.online/"><img src="https://img.shields.io/badge/web-openbreadboard.online-111827" alt="OpenBreadboard Web App"></a>
+</p>
+
+<p align="center">
+  <a href="./rea-analysis/REA_ANALYSIS_REPORT.md">Raport Inżynierii Wstecznej REA</a> ·
+  <a href="https://openbreadboard.online/en/">English Homepage (/en/)</a>
 </p>
 
 ---
@@ -37,7 +51,7 @@ Mierzysz, analizujesz schemat ideowy, wykonujesz rework i weryfikujesz naprawę.
   - Plecionka rozlutownicza (zbieranie mostków cynowych).
   - Skalpel / rylec do przecinania ścieżek oraz przewód kynar do kładzenia zworek.
 - **Prawdziwe płyty open-hardware**:
-  - Płyta główna laptopa **MNT Reform 2** (530 elementów).
+  - Płyta główna laptopa **MNT Reform 2** (529 elementów).
   - Płyta bazowa modułu **Antmicro Jetson Nano** (392 elementy).
   - Import projektów KiCad (`.kicad_pcb`), OpenBoardView (`.brd`) lub wyzwań (`.pcbfix.json`).
 - **Weryfikacja kryptograficzna**:

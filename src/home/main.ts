@@ -1,135 +1,95 @@
-// OpenBreadboard homepage: fonts, brand mark, icons, the power-up log, i18n, legacy share links.
+// OpenBreadboard homepage: fonts, brand mark, icons, the power-up log, i18n, analytics & 3D board viewer.
 import '@fontsource-variable/inter';
 import '@fontsource-variable/jetbrains-mono';
 import './home.css';
 import { markSvg } from '../ui/logo';
 import { icon } from '../ui/icons';
-import { getLang, setLang, onLangChange, type Lang } from '../i18n';
+import { getLang, onLangChange, type Lang } from '../i18n';
+import { bindDeclarativeAnalytics } from '../lib/analytics';
 import { LANDING_PL, LANDING_EN } from './translations';
 import { Hero3DViewer } from './hero3d';
 
 // Share links made before the homepage existed pointed at "/#s=…": hand them to the app.
-if (location.hash.startsWith('#s=')) location.replace(`./app.html${location.hash}`);
+if (location.hash.startsWith('#s=')) location.replace(`/app.html${location.hash}`);
 
-for (const el of document.querySelectorAll<HTMLElement>('[data-mark]')) el.innerHTML = markSvg(el.closest('.small') ? 18 : 24);
-for (const el of document.querySelectorAll<HTMLElement>('[data-icon]')) el.innerHTML = icon(el.dataset.icon!, 18);
-for (const el of document.querySelectorAll<HTMLElement>('[data-year]')) el.textContent = String(new Date().getFullYear());
+// Inject inline SVG brand mark & icons.
+for (const el of document.querySelectorAll('[data-mark]')) el.innerHTML = markSvg(26);
+for (const el of document.querySelectorAll<HTMLElement>('[data-icon]')) el.innerHTML = icon(el.dataset.icon!, 20);
+for (const el of document.querySelectorAll('[data-year]')) el.textContent = String(new Date().getFullYear());
 
-// Language switcher setup on landing page
-const nav = document.querySelector('.nav');
-if (nav) {
-  const langBtn = document.createElement('button');
-  langBtn.className = 'btn ghost small lang-btn';
-  langBtn.id = 'landing-lang-btn';
-  langBtn.style.marginRight = '8px';
-  langBtn.style.padding = '4px 10px';
-  langBtn.style.fontWeight = '600';
-  langBtn.style.fontSize = '13px';
-  langBtn.innerHTML = getLang() === 'pl' ? '🇵🇱 PL' : '🇬🇧 EN';
-  langBtn.title = getLang() === 'pl' ? 'Zmień język na angielski (EN)' : 'Switch language to Polish (PL)';
-  langBtn.addEventListener('click', () => {
-    setLang(getLang() === 'pl' ? 'en' : 'pl');
-  });
-  const openBtn = nav.querySelector('.btn.primary');
-  if (openBtn) nav.insertBefore(langBtn, openBtn);
-  else nav.appendChild(langBtn);
-}
-
-function renderLandingText(lang: Lang) {
-  const dict = lang === 'pl' ? LANDING_PL : LANDING_EN;
+/** Synchronizes static page sections cleanly when landing language switches dynamically. */
+function renderLandingText(lang: Lang): void {
+  const dict = lang === 'en' ? LANDING_EN : LANDING_PL;
   document.documentElement.lang = lang;
 
-  const btn = document.querySelector<HTMLButtonElement>('#landing-lang-btn');
-  if (btn) {
-    btn.innerHTML = lang === 'pl' ? '🇵🇱 PL' : '🇬🇧 EN';
-    btn.title = lang === 'pl' ? 'Zmień język na angielski (EN)' : 'Switch language to Polish (PL)';
-  }
+  const setTxt = (selector: string, text: string) => {
+    const el = document.querySelector(selector);
+    if (el) el.textContent = text;
+  };
 
-  // Skip link
-  const skip = document.querySelector<HTMLAnchorElement>('.skip');
-  if (skip) skip.textContent = dict.skip;
+  setTxt('.skip', dict.skip);
 
-  // Nav links
+  // Header nav
   const navLinks = document.querySelectorAll<HTMLAnchorElement>('.nav nav a');
-  if (navLinks.length >= 5) {
-    navLinks[0].textContent = dict.nav.bench;
-    navLinks[1].textContent = dict.nav.faults;
-    navLinks[2].textContent = dict.nav.boards;
-    navLinks[3].textContent = dict.nav.challenges;
-    navLinks[4].textContent = dict.nav.mods;
+  if (navLinks[0]) navLinks[0].textContent = dict.nav.bench;
+  if (navLinks[1]) navLinks[1].textContent = dict.nav.faults;
+  if (navLinks[2]) navLinks[2].textContent = dict.nav.boards;
+  if (navLinks[3]) navLinks[3].textContent = dict.nav.challenges;
+  if (navLinks[4]) navLinks[4].textContent = dict.nav.docs;
+  if (navLinks[5]) navLinks[5].textContent = dict.nav.mods;
+  setTxt('#nav-open-bench', dict.nav.cta);
+
+  // Hero copy & CTAs
+  setTxt('.hero-copy .eyebrow', dict.hero.eyebrow);
+  setTxt('.hero-copy h1', dict.hero.title);
+  setTxt('.hero-copy .lede', dict.hero.lede);
+
+  const heroPrimary = document.querySelector<HTMLAnchorElement>('#hero-cta-primary');
+  if (heroPrimary) heroPrimary.innerHTML = `${dict.hero.ctaPrimary} <span aria-hidden="true">→</span>`;
+  setTxt('#hero-cta-secondary', dict.hero.ctaSecondary);
+  setTxt('#hero-cta-github-lbl', dict.hero.ctaGithub);
+  setTxt('#hero-micro', dict.hero.micro);
+  setTxt('.hero-copy .req', dict.hero.req);
+
+  setTxt('#quick-label', dict.hero.quickLabel);
+  setTxt('#quick-kicad', dict.hero.quickKicad);
+  setTxt('#quick-gerber', dict.hero.quickGerber);
+  setTxt('#quick-create', dict.hero.quickCreate);
+  setTxt('#quick-mod', dict.hero.quickMod);
+
+  setTxt('#hero-frame-title', dict.hero.frameTitle);
+  setTxt('#hero-btn-orbit', dict.hero.btnOrbit);
+  setTxt('#hero-btn-top', dict.hero.btnTop);
+  setTxt('#hero-btn-bottom', dict.hero.btnBottom);
+  setTxt('#hero-btn-reset', dict.hero.btnReset);
+  setTxt('#hero-open-board-link', dict.hero.btnOpen);
+  setTxt('#hero-3d-hint-text', dict.hero.hint);
+  setTxt('#hero-figcaption', dict.hero.figcaption);
+
+  setTxt('.bootlog .term-note', dict.bootlog.note);
+
+  // How it works
+  const howSec = document.querySelector('#how-it-works');
+  if (howSec) {
+    const eye = howSec.querySelector('.eyebrow');
+    if (eye) eye.textContent = dict.howItWorks.eyebrow;
+    const h2 = howSec.querySelector('h2');
+    if (h2) h2.textContent = dict.howItWorks.title;
+    const stepCards = howSec.querySelectorAll('.step-card');
+    dict.howItWorks.steps.forEach((step, idx) => {
+      const card = stepCards[idx];
+      if (!card) return;
+      const num = card.querySelector('.step-num');
+      const h3 = card.querySelector('h3');
+      const p = card.querySelector('p');
+      if (num) num.textContent = step.num;
+      if (h3) h3.textContent = step.title;
+      if (p) p.textContent = step.desc;
+    });
   }
-  const topCta = document.querySelector<HTMLAnchorElement>('.nav .btn.primary');
-  if (topCta) {
-    topCta.href = './app.html?action=new-board';
-    topCta.textContent = dict.nav.openBench;
-  }
-
-  // Hero
-  const heroEyebrow = document.querySelector<HTMLElement>('.hero .eyebrow');
-  if (heroEyebrow) heroEyebrow.textContent = dict.hero.eyebrow;
-
-  const heroH1 = document.querySelector<HTMLHeadingElement>('.hero h1');
-  if (heroH1) heroH1.textContent = dict.hero.title;
-
-  const heroLede = document.querySelector<HTMLElement>('.hero .lede');
-  if (heroLede) heroLede.textContent = dict.hero.lede;
-
-  const ctaPrimary = document.querySelector<HTMLAnchorElement>('.hero .cta .btn.primary');
-  if (ctaPrimary) {
-    ctaPrimary.href = './app.html?action=new-board';
-    ctaPrimary.innerHTML = `${dict.hero.ctaPrimary} <span aria-hidden="true">→</span>`;
-  }
-
-  const ctaTut = document.querySelector<HTMLAnchorElement>('.hero .cta .btn.ghost');
-  if (ctaTut) {
-    ctaTut.href = './app.html?boards=1';
-    ctaTut.textContent = dict.hero.ctaTutorial;
-  }
-
-  const heroReq = document.querySelector<HTMLElement>('.hero .req');
-  if (heroReq) heroReq.textContent = dict.hero.req;
-
-  const figcaption = document.querySelector<HTMLElement>('#hero-figcaption');
-  if (figcaption) {
-    figcaption.textContent = lang === 'pl'
-      ? 'Interaktywny model 3D otwartej płytki drukowanej w OpenBreadboard: swobodny obrót w 3D, inspekcja ścieżek, padów i elementów SMD/THT przed symulacją.'
-      : 'Interactive 3D PCB model in OpenBreadboard: free 360° orbit, inspect traces, pads, and SMD/THT footprints with real-time SPICE simulation.';
-  }
-
-  const frameTitle = document.querySelector<HTMLElement>('#hero-frame-title');
-  if (frameTitle) {
-    frameTitle.textContent = lang === 'pl' ? 'OpenBreadboard — interaktywne studio 3D PCB' : 'OpenBreadboard — 3D PCB interactive studio';
-  }
-
-  const barOpen = document.querySelector<HTMLAnchorElement>('.hero-bar-open');
-  if (barOpen) {
-    barOpen.href = './app.html?action=new-board';
-    barOpen.textContent = lang === 'pl' ? '▶ Studio PCB' : '▶ PCB Studio';
-    barOpen.title = lang === 'pl' ? 'Otwórz studio projektowe PCB' : 'Open PCB Design Studio';
-  }
-
-  const hintText = document.querySelector<HTMLElement>('#hero-3d-hint-text');
-  if (hintText) {
-    hintText.textContent = lang === 'pl'
-      ? '🖱️ Przeciągnij myszą lub palcem, aby obracać płytkę 360° · Kółko myszy: zoom'
-      : '🖱️ Drag with mouse or finger to orbit 360° · Mouse wheel: zoom';
-  }
-
-  const btnTop = document.querySelector<HTMLButtonElement>('#hero-btn-top');
-  if (btnTop) btnTop.textContent = lang === 'pl' ? 'Góra (Top)' : 'Top';
-
-  const btnBottom = document.querySelector<HTMLButtonElement>('#hero-btn-bottom');
-  if (btnBottom) btnBottom.textContent = lang === 'pl' ? 'Spód (Bottom)' : 'Bottom';
-
-  const btnReset = document.querySelector<HTMLButtonElement>('#hero-btn-reset');
-  if (btnReset) btnReset.textContent = lang === 'pl' ? 'Reset' : 'Reset';
-
-  // Bootlog note
-  const termNote = document.querySelector<HTMLElement>('.bootlog .term-note');
-  if (termNote) termNote.textContent = dict.bootlog.note;
 
   // Bench section
-  const bench = document.querySelector<HTMLElement>('#bench');
+  const bench = document.querySelector('#bench');
   if (bench) {
     const bEye = bench.querySelector('.eyebrow');
     if (bEye) bEye.textContent = dict.bench.eyebrow;
@@ -137,30 +97,19 @@ function renderLandingText(lang: Lang) {
     if (bH2) bH2.textContent = dict.bench.title;
     const bLede = bench.querySelector('.section-lede');
     if (bLede) bLede.textContent = dict.bench.lede;
-
     const cards = bench.querySelectorAll('.card');
-    if (cards.length >= 6) {
-      const items = [
-        dict.bench.multimeter,
-        dict.bench.supply,
-        dict.bench.scope,
-        dict.bench.thermal,
-        dict.bench.rework,
-        dict.bench.boardview,
-      ];
-      cards.forEach((card, i) => {
-        const it = items[i];
-        if (!it) return;
-        const h3 = card.querySelector('h3');
-        if (h3) h3.textContent = it.title;
-        const p = card.querySelector('p');
-        if (p) p.textContent = it.desc;
-      });
-    }
+    dict.bench.cards.forEach((item, idx) => {
+      const card = cards[idx];
+      if (!card) return;
+      const h3 = card.querySelector('h3');
+      const p = card.querySelector('p');
+      if (h3) h3.textContent = item.title;
+      if (p) p.textContent = item.desc;
+    });
   }
 
   // Faults section
-  const faults = document.querySelector<HTMLElement>('#faults');
+  const faults = document.querySelector('#faults');
   if (faults) {
     const fEye = faults.querySelector('.eyebrow');
     if (fEye) fEye.textContent = dict.faults.eyebrow;
@@ -175,7 +124,7 @@ function renderLandingText(lang: Lang) {
   }
 
   // Boards section
-  const boards = document.querySelector<HTMLElement>('#boards');
+  const boards = document.querySelector('#boards');
   if (boards) {
     const bEye = boards.querySelector('.eyebrow');
     if (bEye) bEye.textContent = dict.boards.eyebrow;
@@ -184,7 +133,7 @@ function renderLandingText(lang: Lang) {
     const ledes = boards.querySelectorAll('.section-lede');
     if (ledes[0]) ledes[0].textContent = dict.boards.lede1;
     if (ledes[1]) {
-      ledes[1].innerHTML = `${dict.boards.lede2.replace(/<a.*<\/a>/, '')} <a href="./modding.html">${dict.nav.mods}</a>.`;
+      ledes[1].innerHTML = `${dict.boards.lede2Prefix} <a href="/modding.html">${dict.nav.mods}</a>.`;
     }
     const honest = boards.querySelector('.honest');
     if (honest) {
@@ -192,13 +141,59 @@ function renderLandingText(lang: Lang) {
       if (hEye) hEye.textContent = dict.boards.honestEyebrow;
       const h3 = honest.querySelector('h3');
       if (h3) h3.textContent = dict.boards.honestTitle;
-      const p = honest.querySelector('p');
+      const p = honest.querySelector('p:not(.eyebrow)');
       if (p) p.textContent = dict.boards.honestDesc;
     }
   }
 
+  // Audience section
+  const audience = document.querySelector('#audience');
+  if (audience) {
+    const aEye = audience.querySelector('.eyebrow');
+    if (aEye) aEye.textContent = dict.audience.eyebrow;
+    const aH2 = audience.querySelector('h2');
+    if (aH2) aH2.textContent = dict.audience.title;
+    const cards = audience.querySelectorAll('.persona-card');
+    dict.audience.cards.forEach((item, idx) => {
+      const card = cards[idx];
+      if (!card) return;
+      const tag = card.querySelector('.persona-tag');
+      const h3 = card.querySelector('h3');
+      const p = card.querySelector('p');
+      if (tag) tag.textContent = item.tag;
+      if (h3) h3.textContent = item.title;
+      if (p) p.textContent = item.desc;
+    });
+  }
+
+  // Comparison table
+  const compare = document.querySelector('#comparison');
+  if (compare) {
+    const cEye = compare.querySelector('.eyebrow');
+    if (cEye) cEye.textContent = dict.comparison.eyebrow;
+    const cH2 = compare.querySelector('h2');
+    if (cH2) cH2.textContent = dict.comparison.title;
+    const cLede = compare.querySelector('.section-lede');
+    if (cLede) cLede.textContent = dict.comparison.lede;
+    const ths = compare.querySelectorAll('thead th');
+    if (ths[0]) ths[0].textContent = dict.comparison.colFeature;
+    if (ths[1]) ths[1].textContent = dict.comparison.colOb;
+    if (ths[2]) ths[2].textContent = dict.comparison.colDesktop;
+    if (ths[3]) ths[3].textContent = dict.comparison.colPassive;
+    const rows = compare.querySelectorAll('tbody tr');
+    dict.comparison.rows.forEach((r, idx) => {
+      const row = rows[idx];
+      if (!row) return;
+      const tds = row.querySelectorAll('td');
+      if (tds[0]) tds[0].textContent = r.criterion;
+      if (tds[1]) tds[1].textContent = r.openBreadboard;
+      if (tds[2]) tds[2].textContent = r.desktopEdas;
+      if (tds[3]) tds[3].textContent = r.videoCourses;
+    });
+  }
+
   // Challenges
-  const challenges = document.querySelector<HTMLElement>('#challenges');
+  const challenges = document.querySelector('#challenges');
   if (challenges) {
     const cEye = challenges.querySelector('.eyebrow');
     if (cEye) cEye.textContent = dict.challenges.eyebrow;
@@ -208,44 +203,36 @@ function renderLandingText(lang: Lang) {
     if (cLede) cLede.textContent = dict.challenges.lede;
   }
 
+  // FAQ
+  const faq = document.querySelector('#faq');
+  if (faq) {
+    const eye = faq.querySelector('.eyebrow');
+    if (eye) eye.textContent = dict.faq.eyebrow;
+    const h2 = faq.querySelector('h2');
+    if (h2) h2.textContent = dict.faq.title;
+    const items = faq.querySelectorAll('.faq-item');
+    dict.faq.items.forEach((entry, idx) => {
+      const el = items[idx];
+      if (!el) return;
+      const sum = el.querySelector('summary');
+      const p = el.querySelector('p');
+      if (sum) sum.textContent = entry.q;
+      if (p) p.textContent = entry.a;
+    });
+  }
+
   // Final CTA
-  const finalSec = document.querySelector<HTMLElement>('.final');
+  const finalSec = document.querySelector('.final');
   if (finalSec) {
     const fH2 = finalSec.querySelector('h2');
     if (fH2) fH2.textContent = dict.final.title;
     const fCta = finalSec.querySelector<HTMLAnchorElement>('.btn.primary');
-    if (fCta) {
-      fCta.href = './app.html?action=new-board';
-      fCta.innerHTML = `${dict.final.cta} <span aria-hidden="true">→</span>`;
-    }
-  }
-
-  // Footer
-  const foot = document.querySelector<HTMLElement>('.foot');
-  if (foot) {
-    const muted = foot.querySelector('.muted');
-    if (muted) muted.innerHTML = `${dict.footer.subtitle} <span data-year>${new Date().getFullYear()}</span>`;
-    const footLinks = foot.querySelectorAll('a');
-    if (footLinks[0]) {
-      footLinks[0].href = './app.html?action=new-board';
-      footLinks[0].textContent = dict.footer.openBench;
-    }
-    if (footLinks[1]) {
-      footLinks[1].href = './app.html?boards=1';
-      footLinks[1].textContent = lang === 'pl' ? 'Katalog Płytek' : 'Board Catalog';
-    }
-    if (footLinks[2]) {
-      footLinks[2].href = './modding.html';
-      footLinks[2].textContent = dict.footer.makeMod;
-    }
-    if (footLinks[3]) {
-      footLinks[3].href = './app.html?feedback';
-      footLinks[3].textContent = dict.footer.feedback;
-    }
+    if (fCta) fCta.innerHTML = `${dict.final.cta} <span aria-hidden="true">→</span>`;
+    setTxt('#final-github-cta', dict.final.ctaGithub);
   }
 }
 
-// Power-up log: lines appear like a terminal as the block scrolls into view (static when reduced motion is on).
+// Power-up log animation respecting prefers-reduced-motion
 const log = document.querySelector<HTMLElement>('[data-bootlog] code');
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 if (log && !reduce && 'IntersectionObserver' in window) {
@@ -256,7 +243,10 @@ if (log && !reduce && 'IntersectionObserver' in window) {
     io.disconnect();
     let i = 0;
     const next = () => {
-      if (i >= lines.length) { log.classList.add('done'); return; }
+      if (i >= lines.length) {
+        log.classList.add('done');
+        return;
+      }
       const line = document.createElement('span');
       line.className = i === lines.length - 1 ? 'ok' : i === 0 ? 'cmd' : '';
       line.textContent = lines[i] + '\n';
@@ -280,7 +270,7 @@ if (heroCanvas) {
         heroLoader.textContent = text || '';
         heroLoader.classList.toggle('active', loading);
       }
-    }
+    },
   });
   void heroViewer.init();
 
@@ -310,13 +300,30 @@ if (heroCanvas) {
   });
 
   const selectBoard = document.querySelector<HTMLSelectElement>('#hero-board-select');
-  selectBoard?.addEventListener('change', () => {
-    if (heroViewer && selectBoard.value) {
-      void heroViewer.loadDemoBoard(selectBoard.value);
+  const openBoardLink = document.querySelector<HTMLAnchorElement>('#hero-open-board-link');
+  const syncBoardHref = (boardKey: string) => {
+    if (openBoardLink) {
+      openBoardLink.href = `/app.html?board=${encodeURIComponent(boardKey)}`;
     }
-  });
+  };
+  if (selectBoard) {
+    syncBoardHref(selectBoard.value);
+    selectBoard.addEventListener('change', () => {
+      if (heroViewer && selectBoard.value) {
+        void heroViewer.loadDemoBoard(selectBoard.value);
+        syncBoardHref(selectBoard.value);
+      }
+    });
+  }
 }
 
-// Initial render in default language (PL)
-renderLandingText(getLang());
-onLangChange((lang) => renderLandingText(lang));
+// Keep SSR language on /en/ aligned without overriding user toggle elsewhere
+const initialPageLang: Lang =
+  document.documentElement.lang === 'en' || location.pathname.startsWith('/en') ? 'en' : getLang();
+if (document.querySelector('#hero-open-board-link')) {
+  renderLandingText(initialPageLang);
+}
+onLangChange((lang) => {
+  if (document.querySelector('#hero-open-board-link')) renderLandingText(lang);
+});
+bindDeclarativeAnalytics();

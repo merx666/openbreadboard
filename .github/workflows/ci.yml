@@ -1,12 +1,9 @@
-# Continuous integration: typecheck + tests + build on every pull request and
-# non-main branch. The GitHub Pages deploy (pages.yml) runs only on main, after
-# these same checks have passed on the PR that produced the merge.
 name: CI
 
 on:
   pull_request:
   push:
-    branches: ['**', '!main']
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -31,5 +28,4 @@ jobs:
       - run: npm test
       - run: npm run build
         env:
-          # same as the Pages build, so a PR cannot pass with a build config the deploy would reject
           VITE_FEEDBACK_TO: ${{ vars.FEEDBACK_TO }}
