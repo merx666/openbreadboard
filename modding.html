@@ -3,20 +3,81 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Tworzenie własnych płytek — Przewodnik po modyfikacjach OpenBreadboard</title>
-    <meta name="description" content="Jak tworzyć modyfikacje do OpenBreadboard: własne płytki z KiCada lub boardview, listy części BOM, schematy ideowe i wyzwania naprawcze CTF." />
-    <meta name="theme-color" content="#090c0a" />
+    <title>Tworzenie Modów i Płytek PCB — Dokumentacja OpenBreadboard</title>
+    <meta name="description" content="Twórz własne mody do OpenBreadboard: importuj płytki KiCad (.kicad_pcb) i boardview (.brd), dodaj BOM LCSC/PCBWay, schematy i zagadki naprawcze CTF." />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#070709" />
     <link rel="canonical" href="https://openbreadboard.online/modding.html" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="OpenBreadboard" />
+    <meta property="og:locale" content="pl_PL" />
+    <meta property="og:locale:alternate" content="en_US" />
     <meta property="og:url" content="https://openbreadboard.online/modding.html" />
-    <meta property="og:title" content="Tworzenie własnych płytek — Przewodnik po modyfikacjach OpenBreadboard" />
-    <meta property="og:description" content="Twórz i udostępniaj własne płytki drukowane, schematy i wyzwania serwisowe." />
+    <meta property="og:title" content="Tworzenie Modów i Płytek PCB — Dokumentacja OpenBreadboard" />
+    <meta property="og:description" content="Twórz własne mody do OpenBreadboard: importuj płytki KiCad (.kicad_pcb) i boardview (.brd), dodaj BOM LCSC/PCBWay, schematy i zagadki naprawcze CTF." />
+    <meta property="og:image" content="https://openbreadboard.online/og-openbreadboard.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Przewodnik tworzenia modyfikacji i paczek KiCad/BOM dla OpenBreadboard" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Tworzenie Modów i Płytek PCB — Dokumentacja OpenBreadboard" />
+    <meta name="twitter:description" content="Twórz własne mody do OpenBreadboard: importuj płytki KiCad (.kicad_pcb) i boardview (.brd), dodaj BOM LCSC/PCBWay, schematy i zagadki naprawcze CTF." />
+    <meta name="twitter:image" content="https://openbreadboard.online/og-openbreadboard.png" />
+    <meta name="twitter:image:alt" content="Przewodnik tworzenia modyfikacji i paczek KiCad/BOM dla OpenBreadboard" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png" />
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "BreadcrumbList",
+          "@id": "https://openbreadboard.online/modding.html#breadcrumb",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "OpenBreadboard",
+              "item": "https://openbreadboard.online/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "Tworzenie własnych płytek i modyfikacji",
+              "item": "https://openbreadboard.online/modding.html"
+            }
+          ]
+        },
+        {
+          "@type": "TechArticle",
+          "@id": "https://openbreadboard.online/modding.html#article",
+          "headline": "Tworzenie własnych płytek: Przewodnik po modyfikacjach OpenBreadboard",
+          "description": "Dokumentacja formatu mod.json (openbreadboard-mod/1), importu plików KiCad (.kicad_pcb) i boardview (.brd), list części BOM LCSC/PCBWay oraz tworzenia wyzwań naprawczych CTF.",
+          "inLanguage": "pl",
+          "url": "https://openbreadboard.online/modding.html",
+          "mainEntityOfPage": "https://openbreadboard.online/modding.html",
+          "image": "https://openbreadboard.online/og-openbreadboard.png",
+          "author": {
+            "@type": "Person",
+            "name": "merx666",
+            "url": "https://github.com/merx666"
+          },
+          "publisher": {
+            "@type": "Organization",
+            "name": "OpenBreadboard",
+            "url": "https://openbreadboard.online/"
+          }
+        }
+      ]
+    }
+    </script>
   </head>
   <body>
     <a class="skip" href="#main">Przejdź do treści</a>
 
     <header class="nav">
-      <a class="logo" href="./" aria-label="OpenBreadboard home"><span data-mark></span><span class="wordmark">OpenBreadboard</span></a>
+      <a class="logo" href="./" aria-label="OpenBreadboard — strona główna"><span data-mark></span><span class="wordmark">OpenBreadboard</span></a>
       <nav aria-label="Nawigacja">
         <a href="./">Warsztat</a>
         <a href="./modding.html" aria-current="page">Modyfikacje</a>
@@ -27,6 +88,11 @@
 
     <main id="main" class="doc-wrap">
       <article class="doc">
+        <nav class="breadcrumb" aria-label="Ścieżka nawigacji">
+          <a href="./">OpenBreadboard</a>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">Tworzenie własnych płytek i modyfikacji</span>
+        </nav>
         <!--MODDING-->
       </article>
       <aside class="doc-cta">
@@ -41,7 +107,7 @@
       <span class="logo small"><span data-mark></span><span class="wordmark">OpenBreadboard</span></span>
       <span class="muted">OpenBreadboard · Interaktywne Studio PCB · <span data-year></span></span>
       <a href="./app.html">Otwórz warsztat</a>
-      <a href="./modding.html">Stwórz modyfikację</a>
+      <a href="./">Strona główna i symulator SPICE</a>
       <a href="./app.html?feedback">Zgłoś opinię</a>
     </footer>
 

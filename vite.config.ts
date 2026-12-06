@@ -9,7 +9,16 @@ let commit = '';
 try { commit = execSync('git rev-parse --short HEAD', { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim(); } catch { /* not a checkout */ }
 
 // GitHub-style heading anchors, so links like #where-mods-live work on the site as on GitHub
-const slug = (s: string) => s.toLowerCase().replace(/<[^>]+>/g, '').replace(/&[a-z#0-9]+;/g, '').replace(/[^\w\- ]/g, '').trim().replace(/ /g, '-');
+const slug = (s: string) => s
+  .toLowerCase()
+  .replace(/<[^>]+>/g, '')
+  .replace(/&[a-z#0-9]+;/g, '')
+  .replace(/ł/g, 'l')
+  .normalize('NFD')
+  .replace(/[\u0300-\u036f]/g, '')
+  .replace(/[^\w\- ]/g, '')
+  .trim()
+  .replace(/ /g, '-');
 
 /** modding.html is docs/MODDING.md rendered into the homepage design: one source for repo and site. */
 function moddingGuide(): Plugin {

@@ -3,21 +3,100 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>OpenBreadboard — Interaktywne Studio Projektowania i Symulacji PCB</title>
-    <meta name="description" content="OpenBreadboard: Interaktywne środowisko projektowania, symulacji SPICE i diagnostyki płytek drukowanych PCB w Twojej przeglądarce. Twórz własne obwody z biblioteką komponentów LCSC/PCBWay, podglądem 3D i realistycznymi narzędziami pomiarowymi." />
+    <title>OpenBreadboard — Studio PCB i Symulator SPICE Online</title>
+    <meta name="description" content="Projektuj płytki PCB, symuluj obwody w SPICE i diagnozuj usterki 3D w przeglądarce. Multimetr, oscyloskop, termowizja i katalog części LCSC/PCBWay." />
+    <meta name="robots" content="index, follow" />
     <meta name="theme-color" content="#070709" />
     <link rel="canonical" href="https://openbreadboard.online/" />
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="OpenBreadboard" />
+    <meta property="og:locale" content="pl_PL" />
+    <meta property="og:locale:alternate" content="en_US" />
     <meta property="og:url" content="https://openbreadboard.online/" />
-    <meta property="og:title" content="OpenBreadboard — Studio Projektowania, Symulacji i Naprawy PCB" />
-    <meta property="og:description" content="Projektuj, testuj, symuluj i naprawiaj płytki drukowane w czasie rzeczywistym w przeglądarce. Baza części LCSC/PCBWay, symulacja SPICE, kamera termowizyjna i pełny podgląd 3D." />
+    <meta property="og:title" content="OpenBreadboard — Studio PCB i Symulator SPICE Online" />
+    <meta property="og:description" content="Projektuj płytki PCB, symuluj obwody w SPICE i diagnozuj usterki 3D w przeglądarce. Multimetr, oscyloskop, termowizja i katalog części LCSC/PCBWay." />
+    <meta property="og:image" content="https://openbreadboard.online/og-openbreadboard.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Interaktywne studio projektowania PCB 3D OpenBreadboard z symulatorem SPICE, multimetrem i kamerą termowizyjną" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="OpenBreadboard — Studio PCB i Symulator SPICE Online" />
+    <meta name="twitter:description" content="Projektuj płytki PCB, symuluj obwody w SPICE i diagnozuj usterki 3D w przeglądarce. Multimetr, oscyloskop, termowizja i katalog części LCSC/PCBWay." />
+    <meta name="twitter:image" content="https://openbreadboard.online/og-openbreadboard.png" />
+    <meta name="twitter:image:alt" content="Interaktywne studio projektowania PCB 3D OpenBreadboard z symulatorem SPICE, multimetrem i kamerą termowizyjną" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png" />
+    <link rel="manifest" href="./app.webmanifest" />
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebSite",
+          "@id": "https://openbreadboard.online/#website",
+          "name": "OpenBreadboard",
+          "url": "https://openbreadboard.online/",
+          "inLanguage": ["pl", "en"]
+        },
+        {
+          "@type": "WebApplication",
+          "@id": "https://openbreadboard.online/#app",
+          "name": "OpenBreadboard",
+          "url": "https://openbreadboard.online/",
+          "installUrl": "https://openbreadboard.online/app.html",
+          "inLanguage": ["pl", "en"],
+          "description": "Interaktywne środowisko projektowania, symulacji SPICE i diagnostyki płytek drukowanych PCB w przeglądarce z podglądem 3D, bazą części LCSC/PCBWay oraz wirtualnym laboratorium pomiarowym.",
+          "applicationCategory": "DesignApplication",
+          "applicationSubCategory": "PCB CAD & SPICE Circuit Simulator",
+          "operatingSystem": "Any (WebGPU Browser)",
+          "browserRequirements": "Requires WebGPU: Chrome or Edge 113+, Safari 26+, or Firefox 141+ (Windows) / 145+ (macOS Apple silicon).",
+          "softwareVersion": "0.1.0",
+          "license": "https://www.apache.org/licenses/LICENSE-2.0",
+          "isAccessibleForFree": true,
+          "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "PLN"
+          },
+          "screenshot": "https://openbreadboard.online/og-openbreadboard.png",
+          "featureList": [
+            "Symulacja obwodów MNA oraz nieliniowy solver SPICE w czasie rzeczywistym",
+            "Multimetr cyfrowy 6000 zliczeń, oscyloskop cyfrowy i zasilacz laboratoryjny z OCP",
+            "Kamera termowizyjna IR, zamrażacz, izopropanol IPA i stacja lutownicza hot-air",
+            "Import projektów KiCad (.kicad_pcb) oraz OpenBoardView (.brd)",
+            "Katalog podzespołów LCSC / PCBWay i eksport Gerber RS-274X / BOM / CPL",
+            "Kryptograficznie weryfikowane wyzwania naprawcze Hardware CTF"
+          ],
+          "author": {
+            "@type": "Person",
+            "name": "merx666",
+            "url": "https://github.com/merx666"
+          },
+          "sameAs": [
+            "https://github.com/merx666/openbreadboard"
+          ]
+        },
+        {
+          "@type": "SoftwareSourceCode",
+          "@id": "https://openbreadboard.online/#source",
+          "name": "openbreadboard",
+          "codeRepository": "https://github.com/merx666/openbreadboard",
+          "programmingLanguage": ["TypeScript", "WGSL", "WebGPU"],
+          "license": "https://www.apache.org/licenses/LICENSE-2.0",
+          "targetProduct": {
+            "@id": "https://openbreadboard.online/#app"
+          }
+        }
+      ]
+    }
+    </script>
   </head>
   <body>
     <a class="skip" href="#main">Przejdź do treści</a>
 
     <header class="nav">
-      <a class="logo" href="./" aria-label="OpenBreadboard home"><span data-mark></span><span class="wordmark">OpenBreadboard</span></a>
+      <a class="logo" href="./" aria-label="OpenBreadboard — strona główna"><span data-mark></span><span class="wordmark">OpenBreadboard</span></a>
       <nav aria-label="Sekcje">
         <a href="#bench">Warsztat</a>
         <a href="#faults">Usterki</a>
@@ -55,7 +134,7 @@
                 <button type="button" class="hero-bar-btn" id="hero-btn-top" title="Widok z góry / Top view">Góra (Top)</button>
                 <button type="button" class="hero-bar-btn" id="hero-btn-bottom" title="Widok od spodu / Bottom view">Spód (Bottom)</button>
                 <button type="button" class="hero-bar-btn" id="hero-btn-reset" title="Wyśrodkuj kamerę / Reset camera">Reset</button>
-                <select id="hero-board-select" class="hero-bar-select" title="Wybierz płytkę / Select board">
+                <select id="hero-board-select" class="hero-bar-select" aria-label="Wybierz demonstracyjną płytkę PCB" title="Wybierz płytkę / Select board">
                   <option value="esp32">ESP32 DevKit (Wi-Fi/3.3V)</option>
                   <option value="pico">Raspberry Pi Pico (RP2040)</option>
                   <option value="arduino">Arduino Uno R3 (5V/3.3V)</option>
@@ -67,7 +146,7 @@
               </div>
             </div>
             <div class="hero-canvas-container" style="position: relative; width: 100%; height: clamp(340px, 48vw, 560px); background: #070709; overflow: hidden; cursor: grab;">
-              <canvas id="hero-3d-canvas" style="width: 100%; height: 100%; display: block;"></canvas>
+              <canvas id="hero-3d-canvas" role="img" aria-label="Interaktywny model 3D płytki drukowanej PCB w OpenBreadboard" style="width: 100%; height: 100%; display: block;"></canvas>
               <div id="hero-3d-loader" class="hero-3d-loader" aria-live="polite"></div>
               <div class="hero-3d-hint">
                 <span id="hero-3d-hint-text">🖱️ Przeciągnij myszą lub palcem, aby swobodnie obracać płytkę w 3D · Kółko myszy: zoom</span>
@@ -182,7 +261,7 @@ ok    board alive</code></pre>
             Flaga szyfrowana jest topologią połączeń — odblokuje ją wyłącznie realna, poprawna naprawa.
           </p>
         </div>
-        <pre class="term small" role="img" aria-label="Przykładowe wyzwanie"><code>$ verify
+        <pre class="term small" role="img" aria-label="Przykładowa weryfikacja zagadki PCB CTF w terminalu: naprawa TP1 i odblokowanie flagi"><code>$ verify
 ✗ V(TP1) = 0.42 V   oczekiwano 2.30–2.70 V
 ✗ D1 jest WYŁ       oczekiwano WŁ
 <span class="dim"># …wymiana R2 na 10 kΩ, zmostkowanie przerwanej ścieżki od spodu…</span>

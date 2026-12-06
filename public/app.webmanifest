@@ -2,14 +2,14 @@
   "name": "OpenBreadboard — Interactive PCB Studio & Repair Trainer",
   "short_name": "OpenBreadboard",
   "description": "Design, simulate, diagnose, and repair circuit boards on a realistic bench in your browser.",
-  "start_url": "./app.html",
-  "scope": "./",
+  "start_url": "/app.html",
+  "scope": "/",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#090c0a",
-  "theme_color": "#090c0a",
+  "background_color": "#070709",
+  "theme_color": "#070709",
   "icons": [
-    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" }
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" }
   ]
 }

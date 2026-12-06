@@ -409,6 +409,9 @@ figcaption { margin-top: 12px; font: 13px/1.5 var(--mono); color: var(--muted); 
 
 /* ---------- modding guide (modding.html: docs/MODDING.md rendered at build time) ---------- */
 .nav nav a[aria-current='page'] { color: var(--accent); }
+.breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 18px; font: 13px/1.4 var(--mono); color: var(--muted); }
+.breadcrumb a { color: var(--text-2); text-decoration: none; }
+.breadcrumb a:hover { color: var(--accent); }
 .doc-wrap {
   display: grid;
   gap: 32px;
