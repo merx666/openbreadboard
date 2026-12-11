@@ -25,7 +25,8 @@
     "example-mod": "tsx scripts/build-example-mod.ts",
     "videos": "tsx scripts/videos/record.ts",
     "showcase": "tsx scripts/promo/showcase.ts",
-    "smoke": "tsx scripts/smoke/bench.ts"
+    "smoke": "tsx scripts/smoke/bench.ts",
+    "size": "tsx scripts/size-budget.ts"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.10",

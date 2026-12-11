@@ -19,8 +19,9 @@ modding guide `/modding.html`, English mirror `/en/`, Polish SEO pages generated
 | Unit tests (`node:test` + tsx) | `npm test` |
 | Production build | `npm run build` |
 | Smoke test of the built app (headless Chromium, WebGPU) | `npm run build && npm run smoke` |
+| Bundle size budget (gzip, per chunk) | `npm run build && npm run size` |
 
-All of typecheck, lint, test, build and smoke run in CI (`.github/workflows/ci.yml`) and must pass.
+All of typecheck, lint, test, build, size and smoke run in CI (`.github/workflows/ci.yml`) and must pass.
 On Linux the smoke test uses Playwright's Chromium with the SwiftShader WebGPU adapter; set
 `CHROME_PATH` to use another binary.
 
@@ -37,6 +38,7 @@ On Linux the smoke test uses Playwright's Chromium with the SwiftShader WebGPU a
 - `src/mods/` — data-only community mods (`openbreadboard-mod/1`); mods never contain code.
 - `src/i18n/` — Polish (default) and English UI strings; `src/home/` — homepage; `src/seo/` — static SEO pages and sitemap.
 - `public/demos/` — open-hardware demo boards (own licences, see `public/demos/NOTICE.txt`).
+- `src/progress.ts` — export / import of player progress (localStorage) as a JSON backup.
 - `test/` — unit tests (`*.test.ts`); `scripts/` — demo/mod/video builders and the smoke test.
 
 ## Conventions
