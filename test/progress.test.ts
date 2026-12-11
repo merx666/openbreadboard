@@ -72,4 +72,21 @@ full.map.set('pcbfix_solver', 'legacy');
 throws(() => importProgress(full, JSON.stringify(file)), 'write failure reported');
 assert(full.getItem('pcbfix_solved') === '["builtin-other"]' && full.getItem('pcbfix_solver') === 'legacy', 'previous progress restored after a failed write');
 
+// quota-limited storage: the rollback frees the partial import before restoring the old values
+class CapacityStorage extends MemStorage {
+  constructor(private capacity: number) { super(); }
+  private used(except?: string) { let n = 0; for (const [k, v] of this.map) if (k !== except) n += k.length + v.length; return n; }
+  override setItem(k: string, v: string) {
+    if (this.used(k) + k.length + v.length > this.capacity) throw new Error('QuotaExceededError');
+    super.setItem(k, v);
+  }
+}
+const oldSolved = JSON.stringify(Array.from({ length: 20 }, (_, i) => `builtin-old-${i}`));
+const cap = new CapacityStorage('pcbfix_solved'.length + oldSolved.length + 40);
+cap.setItem('pcbfix_solved', oldSolved);
+const big = { ...file, data: { openbreadboard_workshop_profile: JSON.stringify({ notes: 'x'.repeat(300) }), pcbfix_solved: JSON.stringify(['y'.repeat(200)]) } };
+throws(() => importProgress(cap, JSON.stringify(big)), 'over-quota import reported');
+assert(cap.getItem('pcbfix_solved') === oldSolved, 'previous progress restored after running out of space');
+assert(cap.getItem('openbreadboard_workshop_profile') === null, 'partial import removed');
+
 console.log('progress: export / import of player progress — ok');

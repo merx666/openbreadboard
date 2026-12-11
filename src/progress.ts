@@ -86,11 +86,18 @@ export function importProgress(storage: KV, text: string): number {
     for (const key of allKeys) storage.removeItem(key);
     for (const [key, value] of entries) storage.setItem(key, value);
   } catch (e) {
-    // e.g. storage quota: put the previous progress back
-    for (const [key, value] of before) {
+    // e.g. storage quota: drop the partial import first (it may hold the space), then put the previous progress back
+    for (const key of allKeys) {
       try {
-        if (value === null) storage.removeItem(key);
-        else storage.setItem(key, value);
+        storage.removeItem(key);
+      } catch {
+        // best effort
+      }
+    }
+    for (const [key, value] of before) {
+      if (value === null) continue;
+      try {
+        storage.setItem(key, value);
       } catch {
         // best effort
       }

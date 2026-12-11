@@ -22,8 +22,9 @@ modding guide `/modding.html`, English mirror `/en/`, Polish SEO pages generated
 | Bundle size budget (gzip, per chunk) | `npm run build && npm run size` |
 
 All of typecheck, lint, test, build, size and smoke run in CI (`.github/workflows/ci.yml`) and must pass.
-On Linux the smoke test uses Playwright's Chromium with the SwiftShader WebGPU adapter; set
-`CHROME_PATH` to use another binary.
+On Linux the smoke test uses Playwright's Chromium with the SwiftShader WebGPU adapter. Install it
+once with `npx playwright-core install --with-deps chromium` (CI does this), or set `CHROME_PATH`
+to use a browser you already have.
 
 ## Layout
 
