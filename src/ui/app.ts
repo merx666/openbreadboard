@@ -32,6 +32,7 @@ import type { Board, Component, Scenario, Side, V2 } from '../types';
 import { runSolver, type Solver, type VerifyResult, verifyScenario } from '../verify';
 import { setContinuityBeep, setSoundEnabled, sfxBeep, sfxBlow, sfxClick, sfxCut, sfxProbe, sfxRelay, sfxSolder, sfxThermalAlarm, sfxWin, soundEnabled } from './audio';
 import { type FeedbackContext, mountFeedbackForm } from './feedback';
+import { webGpuHelp } from './webgpuHelp';
 import { icon } from './icons';
 import { BRAND, markSvg } from './logo';
 import type { BoardsModalController } from './modals/boardsModal';
@@ -434,49 +435,17 @@ export class PcbApp {
     }
   }
 
-  /** What the visitor can do about it, tuned to their browser (most reports come from Firefox). */
-  private webGpuHelp(): string {
-    const ua = navigator.userAgent;
-    const ff = /Firefox\/(\d+)/.exec(ua);
-    const general = 'OpenBreadboard renders the bench with WebGPU: use Chrome or Edge 113+, Safari 26+, or Firefox 141+ (Windows) / 145+ (Mac with Apple silicon).';
-    // desktop build: the browser is built in, so only the GPU driver can be the problem
-    if (/Electron\//.test(ua)) {
-      if (/Linux/.test(ua)) return 'The desktop app renders with WebGPU on Vulkan. Install or update the Vulkan driver for your graphics card (vulkaninfo should list it), then restart OpenBreadboard.';
-      return 'The desktop app renders with WebGPU, which needs a graphics card and driver that support DirectX 12 (Windows) or Metal (macOS). Update the graphics driver and restart OpenBreadboard.';
-    }
-    // phones and tablets
-    if (/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) {
-      return 'On iPhone and iPad, WebGPU needs iOS / iPadOS 26 or later (Safari, and every other browser there). Update in Settings → General → Software Update. On iOS 18 it can be switched on in Settings → Apps → Safari → Advanced → Feature Flags → WebGPU.';
-    }
-    if (/Android/.test(ua)) {
-      return ff
-        ? 'Firefox for Android has no WebGPU yet: open OpenBreadboard in Chrome instead.'
-        : 'On Android, WebGPU needs Chrome 121 or later on Android 12+ with a supported GPU (most Qualcomm Adreno and ARM Mali phones). Update Chrome from the Play Store and try again.';
-    }
-    // Chromium on Linux still enables WebGPU only for some GPU / driver combinations
-    if (!ff && /Linux/.test(ua) && !/Android|CrOS/.test(ua)) {
-      return 'On Linux, Chrome and Edge turn WebGPU on only for some graphics drivers. Open chrome://flags, enable "Unsafe WebGPU Support" and "Vulkan", and restart the browser; or use Firefox with dom.webgpu.enabled set to true in about:config. Make sure your Vulkan driver is installed (vulkaninfo should list your GPU).';
-    }
-    if (!ff) return general;
-    const ver = Number(ff[1]);
-    if (!('gpu' in navigator)) {
-      if (/Windows/.test(ua) && ver < 141) return `Firefox ${ver} has no WebGPU yet: update Firefox (141+ enables it on Windows), or use Chrome / Edge.`;
-      if (/Mac OS X/.test(ua) && ver < 145) return `Firefox ${ver} has no WebGPU yet on macOS: update Firefox (145+ enables it on Apple-silicon Macs), or use Chrome / Safari.`;
-      return `Firefox ${ver} ships WebGPU switched off on this system (Linux and Intel Macs, for now). Use Chrome, or turn it on: open about:config, set dom.webgpu.enabled to true, and reload.`;
-    }
-    return 'Firefox has WebGPU, but did not offer it for this graphics card or driver. Update the graphics driver and make sure hardware acceleration is on (Settings → Performance), or use Chrome. about:support → WebGPU shows the reason.';
-  }
-
   private showWebGpuError(msg: string) {
+    const pl = getLang() === 'pl';
     this.mount.innerHTML = `
       <div class="webgpu-err">
         <div class="card">
-          <div class="card-title lg">WebGPU is not available</div>
+          <div class="card-title lg">${pl ? 'WebGPU jest niedostępne' : 'WebGPU is not available'}</div>
           <p class="text-2" style="margin:0">${this.esc(msg)}</p>
-          <p class="muted" style="margin:0">${this.webGpuHelp()}</p>
+          <p class="muted" style="margin:0">${this.esc(webGpuHelp({ userAgent: navigator.userAgent, hasGpuApi: 'gpu' in navigator, maxTouchPoints: navigator.maxTouchPoints }, getLang()))}</p>
         </div>
         <div class="card">
-          <div class="card-title">Still stuck? Tell us</div>
+          <div class="card-title">${pl ? 'Nadal nie działa? Napisz do nas' : 'Still stuck? Tell us'}</div>
           <div id="fb-host"></div>
         </div>
       </div>`;
