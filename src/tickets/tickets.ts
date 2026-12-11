@@ -598,6 +598,11 @@ export function getWorkshopProfile(): WorkshopProfile {
   return structuredClone(memProfile);
 }
 
+/** The career as JSON while its last save failed (so a backup can include it), else null. */
+export function unsavedWorkshopProfileJson(): string | null {
+  return memProfileUnsaved && memProfile ? JSON.stringify(memProfile) : null;
+}
+
 export function saveWorkshopProfile(profile: WorkshopProfile): void {
   memProfile = structuredClone(profile);
   try {

@@ -114,4 +114,14 @@ try {
   assert(e instanceof ProgressImportError && e.code === 'bad-value' && e.key === 'pcbfix_solved', 'refusal code and key');
 }
 
+// a backup includes what this tab could not write yet
+{
+  const s = new MemStorage();
+  s.setItem('pcbfix_solved', '["stored"]');
+  s.setItem('openbreadboard_workshop_profile', '{"totalFunds":100}');
+  const f = exportProgress(s, new Date(), { openbreadboard_workshop_profile: '{"totalFunds":420}' }, new Set(['pending']));
+  assert(f.data.pcbfix_solved === '["stored","pending"]', 'pending solves exported');
+  assert(f.data.openbreadboard_workshop_profile === '{"totalFunds":420}', 'unsaved career exported');
+}
+
 console.log('progress: export / import of player progress — ok');

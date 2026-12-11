@@ -140,8 +140,6 @@ export class PcbApp {
   private redoStack: Board[] = [];
   private moves = 0;
   private solvedIds = new Set<string>(JSON.parse(localStorage.getItem('pcbfix_solved') ?? '[]'));
-  /** solves whose write to storage failed; retried with the next solve */
-  private pendingSolved = new Set<string>();
 
   private activeTool: ToolId = 'inspect';
   private activeTab: PanelTab = 'mission';
@@ -1723,7 +1721,7 @@ export class PcbApp {
     this.lastVerify = res;
     if (res.flag) {
       this.revealedFlag = res.flag;
-      this.solvedIds = recordSolved(localStorage, this.activeScenario.id, this.pendingSolved);
+      this.solvedIds = recordSolved(localStorage, this.activeScenario.id);
       this.refreshScenarioSelect();
       sfxWin();
       trackOncePerSession(`solved:${this.activeScenario.id}`, 'repair_challenge_completed', {

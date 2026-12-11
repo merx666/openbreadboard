@@ -51,11 +51,28 @@ export class ProgressImportError extends Error {
   }
 }
 
-export function exportProgress(storage: KV, now = new Date()): ProgressFile {
+/** Solves this tab could not write to storage yet (see recordSolved); shared so a backup includes them. */
+export const pendingSolves = new Set<string>();
+
+/**
+ * Collects the progress keys into a backup. `unsaved` holds values this tab keeps only in memory
+ * because a write failed (e.g. the career); they take the place of the older stored ones.
+ */
+export function exportProgress(storage: KV, now = new Date(), unsaved: Partial<Record<(typeof PROGRESS_KEYS)[number], string>> = {}, pending: ReadonlySet<string> = pendingSolves): ProgressFile {
   const data: Record<string, string> = {};
   for (const key of PROGRESS_KEYS) {
-    const value = storage.getItem(key) ?? (LEGACY_KEYS[key] ?? []).map((k) => storage.getItem(k)).find((v) => v !== null) ?? null;
+    const value = unsaved[key] ?? storage.getItem(key) ?? (LEGACY_KEYS[key] ?? []).map((k) => storage.getItem(k)).find((v) => v !== null) ?? null;
     if (value !== null) data[key] = value;
+  }
+  if (pending.size) {
+    let solved: unknown = [];
+    try {
+      solved = JSON.parse(data.pcbfix_solved ?? '[]');
+    } catch {
+      // unreadable list: the pending solves alone
+    }
+    const list = Array.isArray(solved) ? solved.filter((x): x is string => typeof x === 'string') : [];
+    data.pcbfix_solved = JSON.stringify([...new Set([...list, ...pending])]);
   }
   return { format: PROGRESS_FORMAT, exportedAt: now.toISOString(), data };
 }
@@ -126,7 +143,7 @@ export function importProgress(storage: KV, text: string): number {
  * backup since this one loaded), so the list is re-read first. Solves whose earlier write failed
  * are kept in `pending` and included in the next write that succeeds.
  */
-export function recordSolved(storage: KV, id: string, pending: Set<string>): Set<string> {
+export function recordSolved(storage: KV, id: string, pending: Set<string> = pendingSolves): Set<string> {
   let solved: Set<string> | null = null;
   try {
     const stored: unknown = JSON.parse(storage.getItem('pcbfix_solved') ?? '[]');

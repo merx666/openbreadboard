@@ -6,6 +6,7 @@ import {
   acceptTicket,
   type ServiceTicket,
   type WorkshopProfile,
+  unsavedWorkshopProfileJson,
 } from '../../tickets/tickets';
 import { exportProgress, importProgress, ProgressImportError } from '../../progress';
 import { icon } from '../icons';
@@ -191,7 +192,8 @@ export class TicketsModalController {
   private downloadProgress(): void {
     let file: ReturnType<typeof exportProgress>;
     try {
-      file = exportProgress(localStorage);
+      const career = unsavedWorkshopProfileJson();
+      file = exportProgress(localStorage, new Date(), career ? { openbreadboard_workshop_profile: career } : {});
     } catch {
       this.ctx.toast(i18n().progress.exportFailed, 'danger');
       return;
