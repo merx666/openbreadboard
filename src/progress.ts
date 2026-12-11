@@ -106,3 +106,27 @@ export function importProgress(storage: KV, text: string): number {
   }
   return entries.length;
 }
+
+/**
+ * Marks a scenario as solved. Storage is the source of truth (another tab may have restored a
+ * backup since this one loaded), so the list is re-read first. Solves whose earlier write failed
+ * are kept in `pending` and included in the next write that succeeds.
+ */
+export function recordSolved(storage: KV, id: string, pending: Set<string>): Set<string> {
+  let solved: Set<string> | null = null;
+  try {
+    const stored: unknown = JSON.parse(storage.getItem('pcbfix_solved') ?? '[]');
+    if (Array.isArray(stored)) solved = new Set(stored.filter((x): x is string => typeof x === 'string'));
+  } catch {
+    // unreadable storage: rely on what this tab knows
+  }
+  pending.add(id);
+  const next = new Set([...(solved ?? []), ...pending]);
+  try {
+    storage.setItem('pcbfix_solved', JSON.stringify([...next]));
+    pending.clear();
+  } catch {
+    // keep the solve in `pending` and retry it with the next one
+  }
+  return next;
+}

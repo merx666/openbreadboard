@@ -132,6 +132,11 @@ describe('Workshop Service Tickets & Career System', () => {
 });
 
 describe('normalizeWorkshopProfile', () => {
+  it('does not coerce objects, so a bad reputation value does not wipe the rest of the career', () => {
+    const p = normalizeWorkshopProfile({ reputationScore: { toString: '' }, totalFunds: 900, completedTickets: {} });
+    assert(p.reputationScore === 0 && p.totalFunds === 900, 'reputation defaults, funds kept');
+    assert(normalizeWorkshopProfile({ reputationScore: '250' }).reputationScore === 250, 'numeric string from an old save');
+  });
   it('drops markup, unknown tickets and out-of-range values from a tampered or imported profile', () => {
     const id = SERVICE_TICKETS[0].id;
     const p = normalizeWorkshopProfile({
@@ -182,6 +187,14 @@ describe('workshop profile and shared storage', () => {
       failWrites = true;
       saveWorkshopProfile({ reputationScore: 50, totalFunds: 420, completedTickets: {}, activeTicketId: null });
       assert(getWorkshopProfile().totalFunds === 420, 'unsaved in-memory career kept');
+
+      // ...even when storage still holds an older career
+      map.set('openbreadboard_workshop_profile', JSON.stringify({ reputationScore: 0, totalFunds: 100, completedTickets: {}, activeTicketId: null }));
+      assert(getWorkshopProfile().totalFunds === 420, 'unsaved career wins over an older stored one');
+      failWrites = false;
+      saveWorkshopProfile(getWorkshopProfile());
+      map.set('openbreadboard_workshop_profile', JSON.stringify({ reputationScore: 0, totalFunds: 77, completedTickets: {}, activeTicketId: null }));
+      assert(getWorkshopProfile().totalFunds === 77, 'after a successful save storage is read again');
     } finally {
       resetWorkshopProfileForTest();
       delete g.localStorage;

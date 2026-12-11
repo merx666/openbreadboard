@@ -12,6 +12,7 @@ import type { ModBoard } from '../mods/mods';
 import { installMod, loadAllMods, type ModLoadResult } from '../mods/sources';
 import { addBlob, addJumper, cutTrace, installPart, removeBlob, removeJumper, removePart, toggleCold } from '../ops';
 import { netAt, type PickHit, pickAt } from '../pick';
+import { recordSolved } from '../progress';
 import { BOTH_GAP, Camera } from '../render/camera';
 import { type VizMode, WebGPURenderer } from '../render/webgpu';
 import { cleanWithIpa, residueNear } from '../residue';
@@ -139,6 +140,8 @@ export class PcbApp {
   private redoStack: Board[] = [];
   private moves = 0;
   private solvedIds = new Set<string>(JSON.parse(localStorage.getItem('pcbfix_solved') ?? '[]'));
+  /** solves whose write to storage failed; retried with the next solve */
+  private pendingSolved = new Set<string>();
 
   private activeTool: ToolId = 'inspect';
   private activeTab: PanelTab = 'mission';
@@ -1720,15 +1723,7 @@ export class PcbApp {
     this.lastVerify = res;
     if (res.flag) {
       this.revealedFlag = res.flag;
-      // storage is the source of truth: another tab may have restored a progress backup since this one loaded
-      try {
-        const stored: unknown = JSON.parse(localStorage.getItem('pcbfix_solved') ?? '[]');
-        if (Array.isArray(stored)) this.solvedIds = new Set(stored.filter((x): x is string => typeof x === 'string'));
-      } catch {
-        // keep the in-memory set
-      }
-      this.solvedIds.add(this.activeScenario.id);
-      localStorage.setItem('pcbfix_solved', JSON.stringify([...this.solvedIds]));
+      this.solvedIds = recordSolved(localStorage, this.activeScenario.id, this.pendingSolved);
       this.refreshScenarioSelect();
       sfxWin();
       trackOncePerSession(`solved:${this.activeScenario.id}`, 'repair_challenge_completed', {

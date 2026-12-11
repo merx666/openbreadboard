@@ -535,6 +535,8 @@ export function resetWorkshopProfileForTest(): void {
 }
 
 const finite = (v: unknown, fallback = 0): number => (typeof v === 'number' && Number.isFinite(v) ? v : fallback);
+/** numbers, or numeric strings from older saves; anything else (objects included) is not coerced */
+const numeric = (v: unknown, fallback = 0): number => finite(typeof v === 'string' && v.trim() !== '' ? Number(v) : v, fallback);
 
 /**
  * The stored profile comes from localStorage or an imported backup file: keep only known tickets
@@ -562,7 +564,7 @@ export function normalizeWorkshopProfile(raw: Record<string, unknown>): Workshop
     }
   }
   return {
-    reputationScore: finite(Number(raw.reputationScore)),
+    reputationScore: numeric(raw.reputationScore),
     totalFunds: finite(raw.totalFunds, 100), // starting fund
     completedTickets,
     activeTicketId: typeof raw.activeTicketId === 'string' && known.has(raw.activeTicketId) ? raw.activeTicketId : null,
@@ -570,6 +572,8 @@ export function normalizeWorkshopProfile(raw: Record<string, unknown>): Workshop
 }
 
 export function getWorkshopProfile(): WorkshopProfile {
+  // a career this tab could not write yet is newer than anything in storage
+  if (memProfileUnsaved && memProfile) return structuredClone(memProfile);
   try {
     if (typeof localStorage !== 'undefined') {
       const raw = localStorage.getItem(WORKSHOP_STORAGE_KEY) ?? localStorage.getItem(LEGACY_WORKSHOP_STORAGE_KEY);
@@ -580,7 +584,7 @@ export function getWorkshopProfile(): WorkshopProfile {
           memProfileUnsaved = false;
           return structuredClone(memProfile);
         }
-      } else if (!memProfileUnsaved) {
+      } else {
         // storage was read and holds no career (e.g. a progress restore in another tab cleared it):
         // start fresh instead of bringing back this tab's cached profile
         memProfile = defaultProfile();

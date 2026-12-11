@@ -1,5 +1,5 @@
 // Progress backup: export of solved boards / career / preferences and a validated import.
-import { exportProgress, importProgress, PROGRESS_FORMAT } from '../src/progress';
+import { exportProgress, importProgress, PROGRESS_FORMAT, recordSolved } from '../src/progress';
 
 function assert(c: unknown, m: string): asserts c {
   if (!c) throw new Error(m);
@@ -88,5 +88,22 @@ const big = { ...file, data: { openbreadboard_workshop_profile: JSON.stringify({
 throws(() => importProgress(cap, JSON.stringify(big)), 'over-quota import reported');
 assert(cap.getItem('pcbfix_solved') === oldSolved, 'previous progress restored after running out of space');
 assert(cap.getItem('openbreadboard_workshop_profile') === null, 'partial import removed');
+
+// recordSolved: re-reads storage and keeps solves whose write failed until one succeeds
+{
+  const s = new MemStorage();
+  s.setItem('pcbfix_solved', '["restored-elsewhere"]');
+  const pending = new Set<string>();
+  let failing = true;
+  const flaky = { getItem: (k: string) => s.getItem(k), removeItem: (k: string) => s.removeItem(k), setItem: (k: string, v: string) => { if (failing) throw new Error('QuotaExceededError'); s.setItem(k, v); } };
+  const a = recordSolved(flaky, 'a', pending);
+  assert(a.has('a') && a.has('restored-elsewhere'), 'solve shown in this tab');
+  assert(pending.has('a') && s.getItem('pcbfix_solved') === '["restored-elsewhere"]', 'failed write kept pending');
+  failing = false;
+  const b = recordSolved(flaky, 'b', pending);
+  const stored = JSON.parse(s.getItem('pcbfix_solved') ?? '[]') as string[];
+  assert(['restored-elsewhere', 'a', 'b'].every((x) => stored.includes(x) && b.has(x)), 'earlier failed solve written with the next one');
+  assert(pending.size === 0, 'pending cleared after a successful write');
+}
 
 console.log('progress: export / import of player progress — ok');
