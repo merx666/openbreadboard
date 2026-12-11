@@ -4,7 +4,7 @@
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { LANDING_EN } from '../home/translations';
+import { LANDING_EN } from '../home/translations.ts';
 
 const BASE_URL = 'https://openbreadboard.online';
 const BUILD_DATE = '2026-12-06';

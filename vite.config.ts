@@ -2,7 +2,7 @@ import { execSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { defineConfig, type Plugin } from 'vite';
 import { Marked } from 'marked';
-import { generateStaticSeoOutputs } from './src/seo/staticPages';
+import { generateStaticSeoOutputs } from './src/seo/staticPages.ts';
 
 // version + commit, shown in bug reports so a report can be matched to the build that produced it
 const version = (JSON.parse(readFileSync('package.json', 'utf8')) as { version: string }).version;
@@ -67,6 +67,6 @@ export default defineConfig({
     sourcemap: false,
     cssMinify: true,
     // homepage at /, the bench app at /app.html, the modding guide at /modding.html
-    rollupOptions: { input: { home: 'index.html', app: 'app.html', modding: 'modding.html' } },
+    rolldownOptions: { input: { home: 'index.html', app: 'app.html', modding: 'modding.html' } },
   },
 });
