@@ -8,7 +8,7 @@
 
 **Tech Stack:** TypeScript 5.9, Vite 5.4, Biome 2.6, WebGPU, Node.js 26.
 
-**Spec:** [docs/superpowers/specs/2026-11-24-typescript-and-bundle-optimization-design.md](file:///Users/merx/rea/breadboard/docs/superpowers/specs/2026-11-24-typescript-and-bundle-optimization-design.md)
+**Spec:** [docs/superpowers/specs/2026-11-24-typescript-and-bundle-optimization-design.md](../specs/2026-11-24-typescript-and-bundle-optimization-design.md)
 
 ## Global Constraints
 
@@ -53,7 +53,7 @@ const sc = importScenarioOrPcb(spec.file.split('/').pop()!, bytes);
 
 - [ ] **Step 4: Run unit tests and verify build output**
 Run: `npx tsx test/mods.test.ts && npm run build`
-Expected: `MODS TESTS PASSED`, and Vite build output no longer displays the warning: `(!) /Users/merx/rea/breadboard/src/io/kicad.ts is dynamically imported... but also statically imported`.
+Expected: `MODS TESTS PASSED`, and Vite build output no longer displays the warning: `(!) src/io/kicad.ts is dynamically imported... but also statically imported`.
 
 - [ ] **Step 5: Commit**
 ```bash
