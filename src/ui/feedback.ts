@@ -6,6 +6,7 @@
 // (or, after FormSubmit's one-time activation, the random alias it emails you). Locally put it in
 // .env.local; on GitHub Pages set the repository variable FEEDBACK_TO (Settings → Secrets and
 // variables → Actions → Variables). Unset, the form only offers the GitHub route.
+import { t } from '../i18n';
 import { icon } from './icons';
 
 export const REPO_URL = 'https://github.com/merx666/openbreadboard';
@@ -85,11 +86,12 @@ const draft = { kind: 'bug' as FeedbackKind, message: '', contact: '', include: 
  */
 export function mountFeedbackForm(host: HTMLElement, context: () => FeedbackContext, opts: { kind?: FeedbackKind; onSent?: () => void } = {}) {
   if (opts.kind) draft.kind = opts.kind;
+  const L = t().feedback;
   host.innerHTML = `
     <div class="fb">
       <div class="seg fb-kind">
-        <button type="button" data-kind="bug">Report a bug</button>
-        <button type="button" data-kind="idea">Suggest an idea</button>
+        <button type="button" data-kind="bug">${L.reportBug}</button>
+        <button type="button" data-kind="idea">${L.suggestIdea}</button>
       </div>
       <div class="field">
         <label for="fb-msg" class="fb-msg-label"></label>
@@ -97,19 +99,19 @@ export function mountFeedbackForm(host: HTMLElement, context: () => FeedbackCont
       </div>
       ${feedbackConfigured ? `
       <div class="field">
-        <label for="fb-contact">Your email or name <span class="fb-opt">(optional, only if you'd like a reply)</span></label>
+        <label for="fb-contact">${L.contactLabel} <span class="fb-opt">${L.contactOptional}</span></label>
         <input id="fb-contact" type="text" maxlength="200" autocomplete="email">
       </div>` : ''}
-      <label class="fb-check"><input type="checkbox" id="fb-include"> Include technical details (browser, GPU, board, view)</label>
-      <details class="fb-details"><summary>What gets sent</summary><pre id="fb-diag"></pre></details>
+      <label class="fb-check"><input type="checkbox" id="fb-include"> ${L.includeDetails}</label>
+      <details class="fb-details"><summary>${L.whatGetsSent}</summary><pre id="fb-diag"></pre></details>
       <div class="fb-actions">
         ${feedbackConfigured
-          ? `<button type="button" class="btn primary" id="fb-send">${icon('check', 14)}<span>Send</span></button>`
-          : `<a class="btn primary" id="fb-gh-main" href="#" target="_blank" rel="noopener">${icon('link', 14)}<span>Continue on GitHub</span></a>`}
+          ? `<button type="button" class="btn primary" id="fb-send">${icon('check', 14)}<span>${L.send}</span></button>`
+          : `<a class="btn primary" id="fb-gh-main" href="#" target="_blank" rel="noopener">${icon('link', 14)}<span>${L.continueOnGithub}</span></a>`}
         <span class="fb-status muted" id="fb-status" role="status"></span>
       </div>
-      ${feedbackConfigured ? `<p class="muted fb-foot">No account needed: your message is emailed to the developer.
-        Have a GitHub account? <a id="fb-gh" href="#" target="_blank" rel="noopener">Open an issue instead</a>.</p>` : ''}
+      ${feedbackConfigured ? `<p class="muted fb-foot">${L.footNoAccount}
+        ${L.footGithub} <a id="fb-gh" href="#" target="_blank" rel="noopener">${L.footGithubLink}</a>.</p>` : ''}
     </div>`;
   const $ = <T extends HTMLElement>(sel: string) => host.querySelector<T>(sel);
   const msg = $<HTMLTextAreaElement>('#fb-msg')!;
@@ -127,11 +129,9 @@ export function mountFeedbackForm(host: HTMLElement, context: () => FeedbackCont
     for (const b of host.querySelectorAll<HTMLButtonElement>('.fb-kind button')) {
       b.classList.toggle('on', b.dataset.kind === draft.kind);
     }
-    $('.fb-msg-label')!.textContent = draft.kind === 'bug' ? 'What went wrong? What did you do just before?' : 'What would make OpenBreadboard better?';
-    msg.placeholder = draft.kind === 'bug'
-      ? 'e.g. On Bridge Troll, flipped to the bottom in 3D: the solder blob between D2\'s legs is not visible.'
-      : 'e.g. Split the board into squares for IPA, so each square dries at its own temperature.';
-    $('#fb-diag')!.innerHTML = escHtml(details() || '(nothing: technical details are switched off)');
+    $('.fb-msg-label')!.textContent = draft.kind === 'bug' ? L.bugLabel : L.ideaLabel;
+    msg.placeholder = draft.kind === 'bug' ? L.bugPlaceholder : L.ideaPlaceholder;
+    $('#fb-diag')!.innerHTML = escHtml(details() || L.detailsOff);
     updateGh();
   };
   for (const b of host.querySelectorAll<HTMLButtonElement>('.fb-kind button')) {
@@ -144,17 +144,17 @@ export function mountFeedbackForm(host: HTMLElement, context: () => FeedbackCont
   host.addEventListener('keydown', (e) => { if (e.key !== 'Escape') e.stopPropagation(); });
 
   send?.addEventListener('click', async () => {
-    if (msg.value.trim().length < 5) { status.textContent = 'Please write a few words first.'; msg.focus(); return; }
+    if (msg.value.trim().length < 5) { status.textContent = L.tooShort; msg.focus(); return; }
     send.disabled = true;
-    status.textContent = 'Sending…';
+    status.textContent = L.sending;
     try {
       await sendFeedback({ kind: draft.kind, message: msg.value, contact: contact?.value ?? '', details: details() });
       draft.message = ''; msg.value = '';
-      status.textContent = 'Thank you! Your message was sent.';
+      status.textContent = L.sent;
       updateGh();
       opts.onSent?.();
     } catch (err) {
-      status.textContent = `Could not send (${err instanceof Error ? err.message : String(err)}). Please try again in a moment.`;
+      status.textContent = L.sendFailed(err instanceof Error ? err.message : String(err));
     } finally {
       send.disabled = false;
     }

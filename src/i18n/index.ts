@@ -161,6 +161,57 @@ export interface I18nDict {
     actionsHeading: string;
     close: string;
   };
+  mods: {
+    title: string;
+    dragHint: string;
+    loaded: (n: number) => string;
+    install: string;
+    openFolder: string;
+    boards: string;
+    close: string;
+    intro: string;
+    introDesktop: string;
+    introWeb: string;
+    howTo: string;
+    exportCurrent: string;
+    empty: string;
+    by: string;
+    homepage: string;
+    remove: string;
+    removeTitle: string;
+    schematic: string;
+    warnings: (n: number) => string;
+    confirmRemove: (name: string) => string;
+    removed: (name: string) => string;
+    removeFailed: (err: string) => string;
+    noFlagNote: string;
+    exported: (file: string) => string;
+  };
+  feedback: {
+    title: string;
+    dragHint: string;
+    close: string;
+    reportBug: string;
+    suggestIdea: string;
+    contactLabel: string;
+    contactOptional: string;
+    includeDetails: string;
+    whatGetsSent: string;
+    send: string;
+    continueOnGithub: string;
+    footNoAccount: string;
+    footGithub: string;
+    footGithubLink: string;
+    bugLabel: string;
+    ideaLabel: string;
+    bugPlaceholder: string;
+    ideaPlaceholder: string;
+    detailsOff: string;
+    tooShort: string;
+    sending: string;
+    sent: string;
+    sendFailed: (err: string) => string;
+  };
 }
 
 export const DICT_PL: I18nDict = {
@@ -551,6 +602,57 @@ export const DICT_PL: I18nDict = {
     actionsHeading: 'Operacje Warsztatowe',
     close: 'Zamknij (Esc)',
   },
+  mods: {
+    title: 'Mody',
+    dragHint: 'Przeciągnij okno',
+    loaded: (n) => `załadowano: ${n}`,
+    install: 'Zainstaluj mod (.zip)',
+    openFolder: 'Otwórz folder modów',
+    boards: 'Płytki',
+    close: 'Zamknij (Esc)',
+    intro: 'Mody dodają płytki przygotowane przez innych: pliki KiCad lub boardview, wyzwania naprawcze z zakładki Autor, razem z BOM i schematem. Mody to wyłącznie dane, nie mogą uruchamiać kodu.',
+    introDesktop: 'Zainstaluj plik .zip tutaj albo wrzuć foldery / pliki .zip modów do folderu modów i przeładuj (Ctrl/Cmd+R).',
+    introWeb: 'Zainstaluj plik .zip tutaj lub upuść go na stół warsztatowy; zostanie zapisany w tej przeglądarce.',
+    howTo: 'Jak zrobić mod',
+    exportCurrent: 'Bieżąca płytka jako mod',
+    empty: 'Brak modów. Zainstaluj plik .zip z modem albo utwórz mod z dowolnej płytki przyciskiem „Bieżąca płytka jako mod”.',
+    by: 'autor:',
+    homepage: 'strona',
+    remove: 'Usuń',
+    removeTitle: 'Usuń ten mod',
+    schematic: 'schemat',
+    warnings: (n) => `ostrzeżenia: ${n}`,
+    confirmRemove: (name) => `Usunąć mod „${name}”? Jego płytki znikną z listy (postęp na nich zostanie zachowany).`,
+    removed: (name) => `Usunięto mod „${name}”`,
+    removeFailed: (err) => `Nie udało się usunąć modu: ${err}`,
+    noFlagNote: ' Kopia nie ma flagi: jeśli chcesz ją mieć, najpierw zablokuj własną w zakładce Autor.',
+    exported: (file) => `Zapisano ${file}: przed udostępnieniem sprawdź nazwę, autora i licencję w mod.json.`,
+  },
+  feedback: {
+    title: 'Opinia',
+    dragHint: 'Przeciągnij okno',
+    close: 'Zamknij',
+    reportBug: 'Zgłoś błąd',
+    suggestIdea: 'Zaproponuj pomysł',
+    contactLabel: 'Twój e-mail lub imię',
+    contactOptional: '(opcjonalnie, tylko jeśli chcesz odpowiedź)',
+    includeDetails: 'Dołącz dane techniczne (przeglądarka, GPU, płytka, widok)',
+    whatGetsSent: 'Co zostanie wysłane',
+    send: 'Wyślij',
+    continueOnGithub: 'Kontynuuj na GitHubie',
+    footNoAccount: 'Konto nie jest potrzebne: wiadomość trafi e-mailem do autora.',
+    footGithub: 'Masz konto GitHub?',
+    footGithubLink: 'Załóż zgłoszenie (issue)',
+    bugLabel: 'Co poszło nie tak? Co zrobiłeś(-aś) tuż przedtem?',
+    ideaLabel: 'Co sprawiłoby, że OpenBreadboard byłby lepszy?',
+    bugPlaceholder: 'np. Na płytce Bridge Troll po odwróceniu na spód w 3D nie widać kulki cyny między nóżkami D2.',
+    ideaPlaceholder: 'np. Podziel płytkę na pola dla IPA, żeby każde schło we własnej temperaturze.',
+    detailsOff: '(nic: dane techniczne są wyłączone)',
+    tooShort: 'Napisz najpierw kilka słów.',
+    sending: 'Wysyłanie…',
+    sent: 'Dziękujemy! Wiadomość została wysłana.',
+    sendFailed: (err) => `Nie udało się wysłać (${err}). Spróbuj ponownie za chwilę.`,
+  },
 };
 
 export const DICT_EN: I18nDict = {
@@ -875,6 +977,57 @@ export const DICT_EN: I18nDict = {
     navigationHeading: 'Navigation & Camera',
     actionsHeading: 'Bench Actions',
     close: 'Close (Esc)',
+  },
+  mods: {
+    title: 'Mods',
+    dragHint: 'Drag to move window',
+    loaded: (n) => `${n} loaded`,
+    install: 'Install mod (.zip)',
+    openFolder: 'Open mods folder',
+    boards: 'Boards',
+    close: 'Close (Esc)',
+    intro: "Mods add boards made by other people: KiCad or boardview files, repair challenges from the Author tab, with their BOM and schematic. Mods are data only, they can't run code.",
+    introDesktop: 'Install a .zip here, or put mod folders / .zip files into the mods folder and reload (Ctrl/Cmd+R).',
+    introWeb: 'Install a .zip here or drop it on the bench; it stays in this browser.',
+    howTo: 'How to make a mod',
+    exportCurrent: 'Current board as a mod',
+    empty: 'No mods yet. Install a mod .zip, or make one from any board with "Current board as a mod".',
+    by: 'by',
+    homepage: 'homepage',
+    remove: 'Remove',
+    removeTitle: 'Remove this mod',
+    schematic: 'schematic',
+    warnings: (n) => `${n} warning${n > 1 ? 's' : ''}`,
+    confirmRemove: (name) => `Remove the mod "${name}"? Its boards disappear from the list (your progress on them is kept).`,
+    removed: (name) => `Removed mod "${name}"`,
+    removeFailed: (err) => `Could not remove the mod: ${err}`,
+    noFlagNote: ' It has no flag: lock your own in the Author tab first if you want one.',
+    exported: (file) => `Saved ${file}: check the name, author and licence in mod.json before sharing.`,
+  },
+  feedback: {
+    title: 'Feedback',
+    dragHint: 'Drag to move window',
+    close: 'Close',
+    reportBug: 'Report a bug',
+    suggestIdea: 'Suggest an idea',
+    contactLabel: 'Your email or name',
+    contactOptional: "(optional, only if you'd like a reply)",
+    includeDetails: 'Include technical details (browser, GPU, board, view)',
+    whatGetsSent: 'What gets sent',
+    send: 'Send',
+    continueOnGithub: 'Continue on GitHub',
+    footNoAccount: 'No account needed: your message is emailed to the developer.',
+    footGithub: 'Have a GitHub account?',
+    footGithubLink: 'Open an issue instead',
+    bugLabel: 'What went wrong? What did you do just before?',
+    ideaLabel: 'What would make OpenBreadboard better?',
+    bugPlaceholder: "e.g. On Bridge Troll, flipped to the bottom in 3D: the solder blob between D2's legs is not visible.",
+    ideaPlaceholder: 'e.g. Split the board into squares for IPA, so each square dries at its own temperature.',
+    detailsOff: '(nothing: technical details are switched off)',
+    tooShort: 'Please write a few words first.',
+    sending: 'Sending…',
+    sent: 'Thank you! Your message was sent.',
+    sendFailed: (err) => `Could not send (${err}). Please try again in a moment.`,
   },
 };
 

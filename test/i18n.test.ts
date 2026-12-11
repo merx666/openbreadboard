@@ -107,4 +107,19 @@ assert(blankSc.board.components.length === 3, 'All placed components exist on cu
 assert(blankSc.board.traces.length > 0, 'Custom board copper traces routed');
 assert(getFootprint('res-smd-0805-10k', { id: 'c2', partId: 'res-smd-0805-10k', ref: 'R1', x: 25, y: 25, rotation: 0, name: 'R1' }).padsCount === 2, 'Footprint pads count valid');
 
+// PL and EN dictionaries expose the same keys (EN scenario hints fall back to the scenario's own English text)
+const leafKeys = (o: unknown, pre = ''): string[] =>
+  o && typeof o === 'object' ? Object.entries(o).flatMap(([k, v]) => leafKeys(v, pre ? `${pre}.${k}` : k)) : [pre];
+const isScenarioHint = (k: string) => /^scenarios\.[^.]+\.hints\./.test(k);
+const plKeys = new Set(leafKeys(DICT_PL).filter((k) => !isScenarioHint(k)));
+const enKeys = new Set(leafKeys(DICT_EN).filter((k) => !isScenarioHint(k)));
+const onlyPl = [...plKeys].filter((k) => !enKeys.has(k));
+const onlyEn = [...enKeys].filter((k) => !plKeys.has(k));
+assert(onlyPl.length === 0 && onlyEn.length === 0, `i18n key mismatch: PL-only ${onlyPl.join(', ')}; EN-only ${onlyEn.join(', ')}`);
+
+// Mods and feedback dialogs are translated
+assert(DICT_PL.mods.title === 'Mody' && DICT_EN.mods.title === 'Mods', 'Mods dialog title in both languages');
+assert(DICT_PL.mods.warnings(2).includes('2') && DICT_EN.mods.warnings(2) === '2 warnings', 'Mods warning count formatter');
+assert(DICT_PL.feedback.send === 'Wyślij' && DICT_EN.feedback.send === 'Send', 'Feedback send button in both languages');
+
 console.log('i18n: Polish (default) and English translations, scenario lookups, tutorials, supplier catalog, board presets, and board creator — ok');
