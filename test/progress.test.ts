@@ -1,0 +1,52 @@
+// Progress backup: export of solved boards / career / preferences and a validated import.
+import { exportProgress, importProgress, PROGRESS_FORMAT } from '../src/progress';
+
+function assert(c: unknown, m: string): asserts c {
+  if (!c) throw new Error(m);
+}
+function throws(fn: () => unknown, m: string) {
+  try {
+    fn();
+  } catch {
+    return;
+  }
+  throw new Error(m);
+}
+
+class MemStorage {
+  map = new Map<string, string>();
+  getItem(k: string) { return this.map.get(k) ?? null; }
+  setItem(k: string, v: string) { this.map.set(k, v); }
+}
+
+const src = new MemStorage();
+src.setItem('pcbfix_solved', JSON.stringify(['builtin-first-light', 'builtin-bridge-troll']));
+src.setItem('deadboard_workshop_profile', JSON.stringify({ reputationScore: 120, totalFunds: 340, completedTickets: {}, activeTicketId: null }));
+src.setItem('openbreadboard_lang', 'en');
+src.setItem('unrelated_key', 'x');
+
+const file = exportProgress(src, new Date('2026-12-11T12:00:00Z'));
+assert(file.format === PROGRESS_FORMAT && file.exportedAt === '2026-12-11T12:00:00.000Z', 'export header');
+assert(file.data.pcbfix_solved && file.data.openbreadboard_lang === 'en', 'export carries progress keys');
+assert(file.data.openbreadboard_workshop_profile?.includes('"reputationScore":120'), 'legacy career profile exported under the current key');
+assert(!('unrelated_key' in file.data), 'unrelated keys are not exported');
+
+// round trip into an empty browser
+const dst = new MemStorage();
+assert(importProgress(dst, JSON.stringify(file)) === 3, 'three entries restored');
+assert(dst.getItem('pcbfix_solved') === src.getItem('pcbfix_solved'), 'solved boards restored');
+assert(JSON.parse(dst.getItem('openbreadboard_workshop_profile')!).totalFunds === 340, 'career restored');
+
+// unknown keys from a newer version are skipped
+const newer = { ...file, data: { ...file.data, some_future_key: '1' } };
+assert(importProgress(new MemStorage(), JSON.stringify(newer)) === 3, 'unknown keys ignored');
+
+// invalid files are refused and write nothing
+const bad = new MemStorage();
+throws(() => importProgress(bad, 'not json'), 'garbage refused');
+throws(() => importProgress(bad, JSON.stringify({ format: 'other/1', data: {} })), 'wrong format refused');
+throws(() => importProgress(bad, JSON.stringify({ ...file, data: { ...file.data, pcbfix_solved: '{"a":1}' } })), 'wrong shape refused');
+throws(() => importProgress(bad, JSON.stringify({ ...file, data: { ...file.data, pcbfix_solver: 42 } })), 'non-string value refused');
+assert(bad.map.size === 0, 'a refused import writes nothing');
+
+console.log('progress: export / import of player progress — ok');
