@@ -178,7 +178,7 @@ flowchart TD
 
 ## 🚀 Uruchomienie lokalne / Run Locally
 
-Wymagania: Node.js 20+ oraz przeglądarka ze wsparciem WebGPU (Chrome/Edge 113+, Safari 26+).
+Wymagania: Node.js 20.19+ lub 22.12+ oraz przeglądarka ze wsparciem WebGPU (Chrome/Edge 113+, Safari 26+).
 
 ```bash
 # Instalacja zależności

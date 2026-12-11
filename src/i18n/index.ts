@@ -186,6 +186,7 @@ export interface I18nDict {
     removeFailed: (err: string) => string;
     noFlagNote: string;
     exported: (file: string) => string;
+    origin: (origin: string) => string;
   };
   feedback: {
     title: string;
@@ -627,6 +628,7 @@ export const DICT_PL: I18nDict = {
     removeFailed: (err) => `Nie udało się usunąć modu: ${err}`,
     noFlagNote: ' Kopia nie ma flagi: jeśli chcesz ją mieć, najpierw zablokuj własną w zakładce Autor.',
     exported: (file) => `Zapisano ${file}: przed udostępnieniem sprawdź nazwę, autora i licencję w mod.json.`,
+    origin: (o) => ({ Installed: 'Zainstalowany', 'Mods folder': 'Folder modów' })[o] ?? o,
   },
   feedback: {
     title: 'Opinia',
@@ -1003,6 +1005,7 @@ export const DICT_EN: I18nDict = {
     removeFailed: (err) => `Could not remove the mod: ${err}`,
     noFlagNote: ' It has no flag: lock your own in the Author tab first if you want one.',
     exported: (file) => `Saved ${file}: check the name, author and licence in mod.json before sharing.`,
+    origin: (o) => o,
   },
   feedback: {
     title: 'Feedback',

@@ -1720,6 +1720,13 @@ export class PcbApp {
     this.lastVerify = res;
     if (res.flag) {
       this.revealedFlag = res.flag;
+      // storage is the source of truth: another tab may have restored a progress backup since this one loaded
+      try {
+        const stored: unknown = JSON.parse(localStorage.getItem('pcbfix_solved') ?? '[]');
+        if (Array.isArray(stored)) this.solvedIds = new Set(stored.filter((x): x is string => typeof x === 'string'));
+      } catch {
+        // keep the in-memory set
+      }
       this.solvedIds.add(this.activeScenario.id);
       localStorage.setItem('pcbfix_solved', JSON.stringify([...this.solvedIds]));
       this.refreshScenarioSelect();

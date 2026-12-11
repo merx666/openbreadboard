@@ -93,7 +93,7 @@ export class ModsModalController {
           <div class="mod-head">
             <div>
               <div class="mod-name">${this.ctx.esc(mf.name)} <span class="muted mono">v${this.ctx.esc(mf.version)}</span></div>
-              <div class="muted">${L.by} ${this.ctx.esc(mf.author)} · ${this.ctx.esc(mf.license)} · ${this.ctx.esc(m.source.origin)}${mf.homepage ? ` · <a href="${this.ctx.esc(mf.homepage)}" target="_blank" rel="noopener">${L.homepage}</a>` : ''}</div>
+              <div class="muted">${L.by} ${this.ctx.esc(mf.author)} · ${this.ctx.esc(mf.license)} · ${this.ctx.esc(L.origin(m.source.origin))}${mf.homepage ? ` · <a href="${this.ctx.esc(mf.homepage)}" target="_blank" rel="noopener">${L.homepage}</a>` : ''}</div>
             </div>
             ${m.source.origin === 'Installed' ? `<button class="btn sm ghost" data-mod-remove="${this.ctx.esc(mf.id)}" title="${L.removeTitle}">${icon('x', 12)}<span>${L.remove}</span></button>` : ''}
           </div>
@@ -107,7 +107,7 @@ export class ModsModalController {
 
     const failedCards = failed.map((f) => `
       <div class="card mod-card mod-failed">
-        <div class="card-title" style="margin:0">${icon('x', 13)} ${this.ctx.esc(f.name)} <span class="muted">${this.ctx.esc(f.origin)}</span></div>
+        <div class="card-title" style="margin:0">${icon('x', 13)} ${this.ctx.esc(f.name)} <span class="muted">${this.ctx.esc(L.origin(f.origin))}</span></div>
         <p class="text-2 mono" style="margin:0;overflow-wrap:anywhere">${this.ctx.esc(f.error)}</p>
       </div>`).join('');
 

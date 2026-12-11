@@ -20,7 +20,7 @@ assert(webGpuHelp(env(FF_LINUX, true), 'en').includes('about:support'), 'Firefox
 assert(webGpuHelp(env(CHROME_LINUX), 'pl').includes('chrome://flags'), 'Chrome on Linux: flags advice');
 assert(webGpuHelp(env(IPAD, false, 5), 'en').includes('iPadOS 26'), 'iPad reporting as Mac: iOS advice');
 assert(webGpuHelp(env(IPAD, false, 0), 'en').includes('Safari 26+'), 'desktop Safari: general advice');
-assert(webGpuHelp(env(ANDROID_FF), 'pl').includes('Chrome'), 'Firefox for Android: use Chrome');
+assert(webGpuHelp(env(ANDROID_FF), 'pl').includes('Firefox na Androida nie obsługuje'), 'Firefox for Android: use Chrome');
 assert(webGpuHelp(env(ELECTRON_LINUX), 'en').includes('Vulkan driver'), 'desktop app on Linux: Vulkan driver advice');
 
 console.log('webgpuHelp: browser-specific WebGPU advice in PL and EN — ok');

@@ -4,7 +4,7 @@ Thank you for helping improve **OpenBreadboard**, an open-source PCB design stud
 
 ## Local Development
 
-Requirements: Node.js 20+ (or 22 LTS) and a WebGPU-capable browser (Chrome/Edge 113+, Safari 26+, or Firefox 141+ Windows / 145+ Apple Silicon).
+Requirements: Node.js 20.19+ or 22.12+ (required by Vite 8) and a WebGPU-capable browser (Chrome/Edge 113+, Safari 26+, or Firefox 141+ Windows / 145+ Apple Silicon).
 
 ```bash
 npm install
