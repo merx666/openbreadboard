@@ -27,7 +27,6 @@
 </p>
 
 <p align="center">
-  <a href="./rea-analysis/REA_ANALYSIS_REPORT.md">Raport Inżynierii Wstecznej REA</a> ·
   <a href="https://openbreadboard.online/en/">English Homepage (/en/)</a>
 </p>
 
@@ -60,7 +59,6 @@ Mierzysz, analizujesz schemat ideowy, wykonujesz rework i weryfikujesz naprawę.
   - Pełne wsparcie dla języka polskiego i angielskiego z natychmiastowym przełączaniem (klawisz `L` lub przycisk w nagłówku).
   - Interaktywne okno skrótów klawiszowych (klawisz `?`).
   - Generator protokołów naprawy laboratoryjnej (eksport do Markdown `.md` i `.json`).
-  - Kompletny raport inżynierii wstecznej wykonany narzędziem **REA (Reverse Engineer Anything)** w folderze `rea-analysis/`.
 
 ---
 
@@ -180,7 +178,7 @@ flowchart TD
 
 ## 🚀 Uruchomienie lokalne / Run Locally
 
-Wymagania: Node.js 20+ oraz przeglądarka ze wsparciem WebGPU (Chrome/Edge 113+, Safari 26+).
+Wymagania: Node.js 20.19+ lub 22.12+ oraz przeglądarka ze wsparciem WebGPU (Chrome/Edge 113+, Safari 26+).
 
 ```bash
 # Instalacja zależności
@@ -195,13 +193,6 @@ npm test
 # Budowanie wersji produkcyjnej do folderu dist/
 npm run build
 ```
-
----
-
-## 🔬 Raport Inżynierii Wstecznej REA
-
-Szczegółowy raport analizy statycznej, dekompozycji pakietu WebGPU i solvera SPICE, wygenerowany narzędziem REA, znajduje się w:
-👉 [`rea-analysis/REA_ANALYSIS_REPORT.md`](./rea-analysis/REA_ANALYSIS_REPORT.md)
 
 ---
 

@@ -516,9 +516,14 @@ export const SERVICE_TICKETS: ServiceTicket[] = [
 const WORKSHOP_STORAGE_KEY = 'openbreadboard_workshop_profile';
 const LEGACY_WORKSHOP_STORAGE_KEY = 'deadboard_workshop_profile';
 let memProfile: WorkshopProfile | null = null;
+/** True while memProfile holds changes that could not be written to localStorage. */
+let memProfileUnsaved = false;
+
+const defaultProfile = (): WorkshopProfile => ({ reputationScore: 0, totalFunds: 100, completedTickets: {}, activeTicketId: null });
 
 export function resetWorkshopProfileForTest(): void {
   memProfile = null;
+  memProfileUnsaved = false;
   try {
     if (typeof localStorage !== 'undefined') {
       localStorage.removeItem(WORKSHOP_STORAGE_KEY);
@@ -529,36 +534,73 @@ export function resetWorkshopProfileForTest(): void {
   }
 }
 
+const finite = (v: unknown, fallback = 0): number => (typeof v === 'number' && Number.isFinite(v) ? v : fallback);
+/** numbers, or numeric strings from older saves; anything else (objects included) is not coerced */
+const numeric = (v: unknown, fallback = 0): number => finite(typeof v === 'string' && v.trim() !== '' ? Number(v) : v, fallback);
+
+/**
+ * The stored profile comes from localStorage or an imported backup file: keep only known tickets
+ * and numeric fields, so nothing from storage reaches the UI as markup.
+ */
+export function normalizeWorkshopProfile(raw: Record<string, unknown>): WorkshopProfile {
+  const known = new Set(SERVICE_TICKETS.map((t) => t.id));
+  const completedTickets: Record<string, TicketRecord> = {};
+  const done = raw.completedTickets;
+  if (done && typeof done === 'object' && !Array.isArray(done)) {
+    for (const [id, rec] of Object.entries(done as Record<string, unknown>)) {
+      if (!known.has(id) || !rec || typeof rec !== 'object') continue;
+      const r = rec as Record<string, unknown>;
+      const ticket = getTicketById(id)!;
+      completedTickets[id] = {
+        ticketId: id,
+        scenarioId: ticket.scenarioId,
+        completedAt: typeof r.completedAt === 'string' && !Number.isNaN(Date.parse(r.completedAt)) ? new Date(r.completedAt).toISOString() : new Date(0).toISOString(),
+        moves: Math.max(0, Math.round(finite(r.moves))),
+        stars: Math.min(5, Math.max(1, Math.round(finite(r.stars, 1)))),
+        payoutEarned: finite(r.payoutEarned),
+        partsCost: finite(r.partsCost),
+        netProfit: finite(r.netProfit),
+      };
+    }
+  }
+  return {
+    reputationScore: numeric(raw.reputationScore),
+    totalFunds: finite(raw.totalFunds, 100), // starting fund
+    completedTickets,
+    activeTicketId: typeof raw.activeTicketId === 'string' && known.has(raw.activeTicketId) ? raw.activeTicketId : null,
+  };
+}
+
 export function getWorkshopProfile(): WorkshopProfile {
+  // a career this tab could not write yet is newer than anything in storage
+  if (memProfileUnsaved && memProfile) return structuredClone(memProfile);
   try {
-    const raw =
-      typeof localStorage !== 'undefined'
-        ? (localStorage.getItem(WORKSHOP_STORAGE_KEY) ?? localStorage.getItem(LEGACY_WORKSHOP_STORAGE_KEY))
-        : null;
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (typeof parsed === 'object' && parsed !== null) {
-        memProfile = {
-          reputationScore: Number(parsed.reputationScore) || 0,
-          totalFunds: typeof parsed.totalFunds === 'number' && Number.isFinite(parsed.totalFunds) ? parsed.totalFunds : 100, // starting fund
-          completedTickets: parsed.completedTickets || {},
-          activeTicketId: parsed.activeTicketId || null,
-        };
+    if (typeof localStorage !== 'undefined') {
+      const raw = localStorage.getItem(WORKSHOP_STORAGE_KEY) ?? localStorage.getItem(LEGACY_WORKSHOP_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (typeof parsed === 'object' && parsed !== null) {
+          memProfile = normalizeWorkshopProfile(parsed);
+          memProfileUnsaved = false;
+          return structuredClone(memProfile);
+        }
+      } else {
+        // storage was read and holds no career (e.g. a progress restore in another tab cleared it):
+        // start fresh instead of bringing back this tab's cached profile
+        memProfile = defaultProfile();
         return structuredClone(memProfile);
       }
     }
   } catch {
     // fallback to in-memory profile
   }
-  if (!memProfile) {
-    memProfile = {
-      reputationScore: 0,
-      totalFunds: 100,
-      completedTickets: {},
-      activeTicketId: null,
-    };
-  }
+  if (!memProfile) memProfile = defaultProfile();
   return structuredClone(memProfile);
+}
+
+/** The career as JSON while its last save failed (so a backup can include it), else null. */
+export function unsavedWorkshopProfileJson(): string | null {
+  return memProfileUnsaved && memProfile ? JSON.stringify(memProfile) : null;
 }
 
 export function saveWorkshopProfile(profile: WorkshopProfile): void {
@@ -566,9 +608,11 @@ export function saveWorkshopProfile(profile: WorkshopProfile): void {
   try {
     if (typeof localStorage !== 'undefined') {
       localStorage.setItem(WORKSHOP_STORAGE_KEY, JSON.stringify(profile));
+      memProfileUnsaved = false;
     }
   } catch {
-    // Ignore storage issues
+    // keep the in-memory profile as the source of truth until a write succeeds
+    memProfileUnsaved = true;
   }
 }
 

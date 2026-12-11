@@ -8,6 +8,13 @@ and this project aims to follow [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- **Progress backup**: the Service Desk dialog can save solved boards, the workshop career and
+  bench preferences to an `openbreadboard-progress/1` JSON file and restore them (`src/progress.ts`).
+- **CI gates**: the smoke test now runs on Linux (Chromium with the SwiftShader WebGPU adapter),
+  also loads `/` and `/en/`, and runs in CI together with a per-chunk gzip size budget (`npm run size`).
+- **Translations**: the mods and feedback dialogs and the no-WebGPU help screen are available in
+  Polish; a test checks that the Polish and English dictionaries have the same keys.
+
 - `npm run smoke`: a headless-Chrome smoke test of the built app (`npm run build` first).
   It proves on the real render path that the bench boots on WebGPU, that lazy chunks are
   *not* fetched at boot, and that OpenBreadboard Studio loads its chunks and renders when opened.
@@ -21,6 +28,9 @@ and this project aims to follow [Semantic Versioning](https://semver.org/).
   SPICE net names, and power rail designations across board topology resolution and power tree detection.
 
 ### Changed
+
+- **Build**: upgraded Vite 5 → 8 (Rolldown) and refreshed dependencies; `npm audit` is clean.
+- Removed the `rea-analysis/` folder and its references.
 
 - **Bundle performance & lazy loading**: extracted KiCad parser (`src/io/kicad.ts`, lazy chunk
   `kicad-*.js` ~20.5 kB) and built-in board preset scenario geometries (`src/boards/presets.ts`, lazy chunk

@@ -31,7 +31,6 @@
   "overrides": [
     {
       "includes": [
-        "rea-analysis/**",
         ".superpowers/**",
         "dist/**",
         "docs/**",

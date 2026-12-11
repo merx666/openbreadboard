@@ -29,3 +29,9 @@ jobs:
       - run: npm run build
         env:
           VITE_FEEDBACK_TO: ${{ vars.FEEDBACK_TO }}
+      - name: Bundle size budget
+        run: npm run size
+      - name: Install Chromium for the smoke test
+        run: npx playwright-core install --with-deps chromium
+      - name: Smoke test (built app in headless Chromium, software WebGPU)
+        run: npm run smoke

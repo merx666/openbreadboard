@@ -2,6 +2,7 @@ import { describe, it, beforeEach } from 'node:test';
 import { builtinScenarios } from '../src/scenarios/builtin';
 import {
   SERVICE_TICKETS,
+  normalizeWorkshopProfile,
   getTicketById,
   getTicketByScenarioId,
   getCurrentRank,
@@ -10,6 +11,7 @@ import {
   completeTicket,
   calculateTicketScore,
   resetWorkshopProfileForTest,
+  saveWorkshopProfile,
   WORKSHOP_RANKS,
 } from '../src/tickets/tickets';
 
@@ -125,6 +127,77 @@ describe('Workshop Service Tickets & Career System', () => {
     const scenarios = new Set((await builtinScenarios()).map((s) => s.id));
     for (const ticket of SERVICE_TICKETS) {
       assert(scenarios.has(ticket.scenarioId), `Missing scenario for ${ticket.id}: ${ticket.scenarioId}`);
+    }
+  });
+});
+
+describe('normalizeWorkshopProfile', () => {
+  it('does not coerce objects, so a bad reputation value does not wipe the rest of the career', () => {
+    const p = normalizeWorkshopProfile({ reputationScore: { toString: '' }, totalFunds: 900, completedTickets: {} });
+    assert(p.reputationScore === 0 && p.totalFunds === 900, 'reputation defaults, funds kept');
+    assert(normalizeWorkshopProfile({ reputationScore: '250' }).reputationScore === 250, 'numeric string from an old save');
+  });
+  it('drops markup, unknown tickets and out-of-range values from a tampered or imported profile', () => {
+    const id = SERVICE_TICKETS[0].id;
+    const p = normalizeWorkshopProfile({
+      reputationScore: '<img src=x onerror=alert(1)>',
+      totalFunds: '9e9',
+      activeTicketId: '<script>',
+      completedTickets: {
+        [id]: { netProfit: '<img src=x onerror=alert(1)>', stars: 1e9, moves: -4, completedAt: '<b>' },
+        'not-a-ticket': { netProfit: 1 },
+      },
+    });
+    assert(p.reputationScore === 0, 'p.reputationScore');
+    assert(p.totalFunds === 100, 'p.totalFunds');
+    assert(p.activeTicketId === null, 'p.activeTicketId');
+    const rec = p.completedTickets[id];
+    assert(rec, 'expected rec');
+    assert(rec.netProfit === 0, 'rec.netProfit');
+    assert(rec.stars === 5, 'rec.stars');
+    assert(rec.moves === 0, 'rec.moves');
+    assert(rec.completedAt === new Date(0).toISOString(), 'rec.completedAt');
+    assert(!('not-a-ticket' in p.completedTickets), 'unknown ticket dropped');
+  });
+});
+
+describe('workshop profile and shared storage', () => {
+  it('drops a cached career once storage no longer has one, unless the last save failed', () => {
+    const g = globalThis as { localStorage?: Storage };
+    const map = new Map<string, string>();
+    let failWrites = false;
+    g.localStorage = {
+      getItem: (k: string) => map.get(k) ?? null,
+      setItem: (k: string, v: string) => { if (failWrites) throw new Error('QuotaExceededError'); map.set(k, v); },
+      removeItem: (k: string) => { map.delete(k); },
+      clear: () => map.clear(),
+      key: () => null,
+      length: 0,
+    } as Storage;
+    try {
+      resetWorkshopProfileForTest();
+      saveWorkshopProfile({ reputationScore: 300, totalFunds: 900, completedTickets: {}, activeTicketId: null });
+      assert(getWorkshopProfile().totalFunds === 900, 'saved career is read back');
+
+      // another tab restored a backup without a career: this tab must not bring the old one back
+      map.clear();
+      assert(getWorkshopProfile().totalFunds === 100, 'cleared storage gives a fresh career');
+
+      // a save that could not be written stays the source of truth in this tab
+      failWrites = true;
+      saveWorkshopProfile({ reputationScore: 50, totalFunds: 420, completedTickets: {}, activeTicketId: null });
+      assert(getWorkshopProfile().totalFunds === 420, 'unsaved in-memory career kept');
+
+      // ...even when storage still holds an older career
+      map.set('openbreadboard_workshop_profile', JSON.stringify({ reputationScore: 0, totalFunds: 100, completedTickets: {}, activeTicketId: null }));
+      assert(getWorkshopProfile().totalFunds === 420, 'unsaved career wins over an older stored one');
+      failWrites = false;
+      saveWorkshopProfile(getWorkshopProfile());
+      map.set('openbreadboard_workshop_profile', JSON.stringify({ reputationScore: 0, totalFunds: 77, completedTickets: {}, activeTicketId: null }));
+      assert(getWorkshopProfile().totalFunds === 77, 'after a successful save storage is read again');
+    } finally {
+      resetWorkshopProfileForTest();
+      delete g.localStorage;
     }
   });
 });

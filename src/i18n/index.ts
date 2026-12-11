@@ -161,6 +161,84 @@ export interface I18nDict {
     actionsHeading: string;
     close: string;
   };
+  mods: {
+    title: string;
+    dragHint: string;
+    loaded: (n: number) => string;
+    install: string;
+    openFolder: string;
+    boards: string;
+    close: string;
+    intro: string;
+    introDesktop: string;
+    introWeb: string;
+    howTo: string;
+    exportCurrent: string;
+    empty: string;
+    by: string;
+    homepage: string;
+    remove: string;
+    removeTitle: string;
+    schematic: string;
+    warnings: (n: number) => string;
+    confirmRemove: (name: string) => string;
+    removed: (name: string) => string;
+    removeFailed: (err: string) => string;
+    noFlagNote: string;
+    exported: (file: string) => string;
+    origin: (origin: string) => string;
+  };
+  feedback: {
+    title: string;
+    dragHint: string;
+    close: string;
+    reportBug: string;
+    suggestIdea: string;
+    contactLabel: string;
+    contactOptional: string;
+    includeDetails: string;
+    whatGetsSent: string;
+    send: string;
+    continueOnGithub: string;
+    footNoAccount: string;
+    footGithub: string;
+    footGithubLink: string;
+    bugLabel: string;
+    ideaLabel: string;
+    bugPlaceholder: string;
+    ideaPlaceholder: string;
+    detailsOff: string;
+    tooShort: string;
+    sending: string;
+    sent: string;
+    sendFailed: (err: string) => string;
+  };
+  progress: {
+    backup: string;
+    backupTitle: string;
+    restore: string;
+    restoreTitle: string;
+    confirmRestore: string;
+    restoreFailed: (reason: string) => string;
+    exportFailed: string;
+    /** why an import was refused, from ProgressImportError.code */
+    reason: (code: string, key?: string) => string;
+  };
+  webgpu: {
+    unavailable: string;
+    stillStuck: string;
+    general: string;
+    electronLinux: string;
+    electron: string;
+    ios: string;
+    androidFirefox: string;
+    android: string;
+    linuxChromium: string;
+    firefoxWindowsOld: (ver: number) => string;
+    firefoxMacOld: (ver: number) => string;
+    firefoxDisabled: (ver: number) => string;
+    firefoxBlocked: string;
+  };
 }
 
 export const DICT_PL: I18nDict = {
@@ -551,6 +629,90 @@ export const DICT_PL: I18nDict = {
     actionsHeading: 'Operacje Warsztatowe',
     close: 'Zamknij (Esc)',
   },
+  mods: {
+    title: 'Mody',
+    dragHint: 'Przeciągnij okno',
+    loaded: (n) => `załadowano: ${n}`,
+    install: 'Zainstaluj mod (.zip)',
+    openFolder: 'Otwórz folder modów',
+    boards: 'Płytki',
+    close: 'Zamknij (Esc)',
+    intro: 'Mody dodają płytki przygotowane przez innych: pliki KiCad lub boardview, wyzwania naprawcze z zakładki Autor, razem z BOM i schematem. Mody to wyłącznie dane, nie mogą uruchamiać kodu.',
+    introDesktop: 'Zainstaluj plik .zip tutaj albo wrzuć foldery / pliki .zip modów do folderu modów i przeładuj (Ctrl/Cmd+R).',
+    introWeb: 'Zainstaluj plik .zip tutaj lub upuść go na stół warsztatowy; zostanie zapisany w tej przeglądarce.',
+    howTo: 'Jak zrobić mod',
+    exportCurrent: 'Bieżąca płytka jako mod',
+    empty: 'Brak modów. Zainstaluj plik .zip z modem albo utwórz mod z dowolnej płytki przyciskiem „Bieżąca płytka jako mod”.',
+    by: 'autor:',
+    homepage: 'strona',
+    remove: 'Usuń',
+    removeTitle: 'Usuń ten mod',
+    schematic: 'schemat',
+    warnings: (n) => `ostrzeżenia: ${n}`,
+    confirmRemove: (name) => `Usunąć mod „${name}”? Jego płytki znikną z listy (postęp na nich zostanie zachowany).`,
+    removed: (name) => `Usunięto mod „${name}”`,
+    removeFailed: (err) => `Nie udało się usunąć modu: ${err}`,
+    noFlagNote: ' Kopia nie ma flagi: jeśli chcesz ją mieć, najpierw zablokuj własną w zakładce Autor.',
+    exported: (file) => `Zapisano ${file}: przed udostępnieniem sprawdź nazwę, autora i licencję w mod.json.`,
+    origin: (o) => ({ Installed: 'Zainstalowany', 'Mods folder': 'Folder modów' })[o] ?? o,
+  },
+  feedback: {
+    title: 'Opinia',
+    dragHint: 'Przeciągnij okno',
+    close: 'Zamknij',
+    reportBug: 'Zgłoś błąd',
+    suggestIdea: 'Zaproponuj pomysł',
+    contactLabel: 'Twój e-mail lub imię',
+    contactOptional: '(opcjonalnie, tylko jeśli chcesz odpowiedź)',
+    includeDetails: 'Dołącz dane techniczne (przeglądarka, GPU, płytka, widok)',
+    whatGetsSent: 'Co zostanie wysłane',
+    send: 'Wyślij',
+    continueOnGithub: 'Kontynuuj na GitHubie',
+    footNoAccount: 'Konto nie jest potrzebne: wiadomość trafi e-mailem do autora.',
+    footGithub: 'Masz konto GitHub?',
+    footGithubLink: 'Załóż zgłoszenie (issue)',
+    bugLabel: 'Co poszło nie tak? Co zrobiłeś(-aś) tuż przedtem?',
+    ideaLabel: 'Co sprawiłoby, że OpenBreadboard byłby lepszy?',
+    bugPlaceholder: 'np. Na płytce Bridge Troll po odwróceniu na spód w 3D nie widać kulki cyny między nóżkami D2.',
+    ideaPlaceholder: 'np. Podziel płytkę na pola dla IPA, żeby każde schło we własnej temperaturze.',
+    detailsOff: '(nic: dane techniczne są wyłączone)',
+    tooShort: 'Napisz najpierw kilka słów.',
+    sending: 'Wysyłanie…',
+    sent: 'Dziękujemy! Wiadomość została wysłana.',
+    sendFailed: (err) => `Nie udało się wysłać (${err}). Spróbuj ponownie za chwilę.`,
+  },
+  progress: {
+    backup: 'Kopia postępu',
+    backupTitle: 'Zapisz rozwiązane płytki, karierę i ustawienia do pliku JSON',
+    restore: 'Przywróć',
+    restoreTitle: 'Wczytaj postęp z pliku kopii (zastępuje bieżący)',
+    confirmRestore: 'Przywrócić postęp z tego pliku? Bieżący postęp zostanie zastąpiony, a strona przeładowana.',
+    restoreFailed: (reason) => `Nie udało się wczytać kopii postępu: ${reason}`,
+    exportFailed: 'Nie udało się odczytać postępu z pamięci przeglądarki.',
+    reason: (code, key) =>
+      ({
+        'not-json': 'to nie jest plik JSON',
+        'wrong-format': 'to nie jest plik kopii postępu OpenBreadboard',
+        'no-data': 'w pliku brakuje danych',
+        'bad-value': `nieprawidłowa wartość ${key ?? ''}`.trim(),
+        storage: 'brak miejsca lub dostępu do pamięci przeglądarki; poprzedni postęp został przywrócony',
+      })[code] ?? code,
+  },
+  webgpu: {
+    unavailable: 'WebGPU jest niedostępne',
+    stillStuck: 'Nadal nie działa? Napisz do nas',
+    general: 'OpenBreadboard renderuje stół warsztatowy przez WebGPU: użyj Chrome lub Edge 113+, Safari 26+ albo Firefoksa 141+ (Windows) / 145+ (Mac z Apple silicon).',
+    electronLinux: 'Aplikacja desktopowa renderuje przez WebGPU na Vulkanie. Zainstaluj lub zaktualizuj sterownik Vulkan dla swojej karty graficznej (vulkaninfo powinno ją wyświetlić), a potem uruchom OpenBreadboard ponownie.',
+    electron: 'Aplikacja desktopowa renderuje przez WebGPU, które wymaga karty graficznej i sterownika z obsługą DirectX 12 (Windows) lub Metal (macOS). Zaktualizuj sterownik karty graficznej i uruchom OpenBreadboard ponownie.',
+    ios: 'Na iPhonie i iPadzie WebGPU wymaga iOS / iPadOS 26 lub nowszego (w Safari i w każdej innej przeglądarce). Zaktualizuj system w Ustawienia → Ogólne → Uaktualnienia. Na iOS 18 można je włączyć w Ustawienia → Aplikacje → Safari → Zaawansowane → Flagi funkcji → WebGPU.',
+    androidFirefox: 'Firefox na Androida nie obsługuje jeszcze WebGPU: otwórz OpenBreadboard w Chrome.',
+    android: 'Na Androidzie WebGPU wymaga Chrome 121 lub nowszego na Androidzie 12+ z obsługiwanym GPU (większość telefonów z Qualcomm Adreno i ARM Mali). Zaktualizuj Chrome w Sklepie Play i spróbuj ponownie.',
+    linuxChromium: 'Na Linuksie Chrome i Edge włączają WebGPU tylko dla niektórych sterowników graficznych. Otwórz chrome://flags, włącz „Unsafe WebGPU Support” i „Vulkan”, a następnie uruchom przeglądarkę ponownie; albo użyj Firefoksa z dom.webgpu.enabled ustawionym na true w about:config. Upewnij się, że masz zainstalowany sterownik Vulkan (vulkaninfo powinno wyświetlić Twoje GPU).',
+    firefoxWindowsOld: (ver) => `Firefox ${ver} nie ma jeszcze WebGPU: zaktualizuj Firefoksa (od wersji 141 jest włączone na Windows) albo użyj Chrome / Edge.`,
+    firefoxMacOld: (ver) => `Firefox ${ver} nie ma jeszcze WebGPU na macOS: zaktualizuj Firefoksa (od wersji 145 jest włączone na Macach z Apple silicon) albo użyj Chrome / Safari.`,
+    firefoxDisabled: (ver) => `Firefox ${ver} ma WebGPU wyłączone na tym systemie (na razie Linux i Maki z procesorem Intel). Użyj Chrome albo włącz je: otwórz about:config, ustaw dom.webgpu.enabled na true i przeładuj stronę.`,
+    firefoxBlocked: 'Firefox ma WebGPU, ale nie udostępnił go dla tej karty graficznej lub sterownika. Zaktualizuj sterownik i upewnij się, że akceleracja sprzętowa jest włączona (Ustawienia → Wydajność), albo użyj Chrome. Przyczynę pokazuje about:support → WebGPU.',
+  },
 };
 
 export const DICT_EN: I18nDict = {
@@ -875,6 +1037,90 @@ export const DICT_EN: I18nDict = {
     navigationHeading: 'Navigation & Camera',
     actionsHeading: 'Bench Actions',
     close: 'Close (Esc)',
+  },
+  mods: {
+    title: 'Mods',
+    dragHint: 'Drag to move window',
+    loaded: (n) => `${n} loaded`,
+    install: 'Install mod (.zip)',
+    openFolder: 'Open mods folder',
+    boards: 'Boards',
+    close: 'Close (Esc)',
+    intro: "Mods add boards made by other people: KiCad or boardview files, repair challenges from the Author tab, with their BOM and schematic. Mods are data only, they can't run code.",
+    introDesktop: 'Install a .zip here, or put mod folders / .zip files into the mods folder and reload (Ctrl/Cmd+R).',
+    introWeb: 'Install a .zip here or drop it on the bench; it stays in this browser.',
+    howTo: 'How to make a mod',
+    exportCurrent: 'Current board as a mod',
+    empty: 'No mods yet. Install a mod .zip, or make one from any board with "Current board as a mod".',
+    by: 'by',
+    homepage: 'homepage',
+    remove: 'Remove',
+    removeTitle: 'Remove this mod',
+    schematic: 'schematic',
+    warnings: (n) => `${n} warning${n > 1 ? 's' : ''}`,
+    confirmRemove: (name) => `Remove the mod "${name}"? Its boards disappear from the list (your progress on them is kept).`,
+    removed: (name) => `Removed mod "${name}"`,
+    removeFailed: (err) => `Could not remove the mod: ${err}`,
+    noFlagNote: ' It has no flag: lock your own in the Author tab first if you want one.',
+    exported: (file) => `Saved ${file}: check the name, author and licence in mod.json before sharing.`,
+    origin: (o) => o,
+  },
+  feedback: {
+    title: 'Feedback',
+    dragHint: 'Drag to move window',
+    close: 'Close',
+    reportBug: 'Report a bug',
+    suggestIdea: 'Suggest an idea',
+    contactLabel: 'Your email or name',
+    contactOptional: "(optional, only if you'd like a reply)",
+    includeDetails: 'Include technical details (browser, GPU, board, view)',
+    whatGetsSent: 'What gets sent',
+    send: 'Send',
+    continueOnGithub: 'Continue on GitHub',
+    footNoAccount: 'No account needed: your message is emailed to the developer.',
+    footGithub: 'Have a GitHub account?',
+    footGithubLink: 'Open an issue instead',
+    bugLabel: 'What went wrong? What did you do just before?',
+    ideaLabel: 'What would make OpenBreadboard better?',
+    bugPlaceholder: "e.g. On Bridge Troll, flipped to the bottom in 3D: the solder blob between D2's legs is not visible.",
+    ideaPlaceholder: 'e.g. Split the board into squares for IPA, so each square dries at its own temperature.',
+    detailsOff: '(nothing: technical details are switched off)',
+    tooShort: 'Please write a few words first.',
+    sending: 'Sending…',
+    sent: 'Thank you! Your message was sent.',
+    sendFailed: (err) => `Could not send (${err}). Please try again in a moment.`,
+  },
+  progress: {
+    backup: 'Back up progress',
+    backupTitle: 'Save solved boards, career and settings to a JSON file',
+    restore: 'Restore',
+    restoreTitle: 'Restore progress from a backup file (replaces the current one)',
+    confirmRestore: 'Restore progress from this file? Your current progress is replaced and the page reloads.',
+    restoreFailed: (reason) => `Could not restore progress: ${reason}`,
+    exportFailed: 'Could not read your progress from browser storage.',
+    reason: (code, key) =>
+      ({
+        'not-json': 'not a JSON file',
+        'wrong-format': 'not an OpenBreadboard progress backup',
+        'no-data': 'the file has no data',
+        'bad-value': `invalid value for ${key ?? ''}`.trim(),
+        storage: 'browser storage is full or unavailable; your previous progress was put back',
+      })[code] ?? code,
+  },
+  webgpu: {
+    unavailable: 'WebGPU is not available',
+    stillStuck: 'Still stuck? Tell us',
+    general: 'OpenBreadboard renders the bench with WebGPU: use Chrome or Edge 113+, Safari 26+, or Firefox 141+ (Windows) / 145+ (Mac with Apple silicon).',
+    electronLinux: 'The desktop app renders with WebGPU on Vulkan. Install or update the Vulkan driver for your graphics card (vulkaninfo should list it), then restart OpenBreadboard.',
+    electron: 'The desktop app renders with WebGPU, which needs a graphics card and driver that support DirectX 12 (Windows) or Metal (macOS). Update the graphics driver and restart OpenBreadboard.',
+    ios: 'On iPhone and iPad, WebGPU needs iOS / iPadOS 26 or later (Safari, and every other browser there). Update in Settings → General → Software Update. On iOS 18 it can be switched on in Settings → Apps → Safari → Advanced → Feature Flags → WebGPU.',
+    androidFirefox: 'Firefox for Android has no WebGPU yet: open OpenBreadboard in Chrome instead.',
+    android: 'On Android, WebGPU needs Chrome 121 or later on Android 12+ with a supported GPU (most Qualcomm Adreno and ARM Mali phones). Update Chrome from the Play Store and try again.',
+    linuxChromium: 'On Linux, Chrome and Edge turn WebGPU on only for some graphics drivers. Open chrome://flags, enable "Unsafe WebGPU Support" and "Vulkan", and restart the browser; or use Firefox with dom.webgpu.enabled set to true in about:config. Make sure your Vulkan driver is installed (vulkaninfo should list your GPU).',
+    firefoxWindowsOld: (ver) => `Firefox ${ver} has no WebGPU yet: update Firefox (141+ enables it on Windows), or use Chrome / Edge.`,
+    firefoxMacOld: (ver) => `Firefox ${ver} has no WebGPU yet on macOS: update Firefox (145+ enables it on Apple-silicon Macs), or use Chrome / Safari.`,
+    firefoxDisabled: (ver) => `Firefox ${ver} ships WebGPU switched off on this system (Linux and Intel Macs, for now). Use Chrome, or turn it on: open about:config, set dom.webgpu.enabled to true, and reload.`,
+    firefoxBlocked: 'Firefox has WebGPU, but did not offer it for this graphics card or driver. Update the graphics driver and make sure hardware acceleration is on (Settings → Performance), or use Chrome. about:support → WebGPU shows the reason.',
   },
 };
 

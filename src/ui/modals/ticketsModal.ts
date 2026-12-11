@@ -1,4 +1,4 @@
-import { getLang } from '../../i18n';
+import { getLang, t as i18n } from '../../i18n';
 import {
   SERVICE_TICKETS,
   getWorkshopProfile,
@@ -6,7 +6,9 @@ import {
   acceptTicket,
   type ServiceTicket,
   type WorkshopProfile,
+  unsavedWorkshopProfileJson,
 } from '../../tickets/tickets';
+import { exportProgress, importProgress, ProgressImportError } from '../../progress';
 import { icon } from '../icons';
 
 export interface TicketsModalContext {
@@ -27,6 +29,7 @@ export class TicketsModalController {
 
   public render(): void {
     const isPl = getLang() === 'pl';
+    const P = i18n().progress;
     const profile = getWorkshopProfile();
     const rank = getCurrentRank(profile.reputationScore);
     const completedCount = Object.keys(profile.completedTickets).length;
@@ -60,7 +63,12 @@ export class TicketsModalController {
                 </div>
               </div>
             </div>
-            <button class="btn ghost icon" id="modal-close" aria-label="${isPl ? 'Zamknij' : 'Close'}">${icon('x', 18)}</button>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <button class="btn sm ghost" id="progress-export" title="${P.backupTitle}">${icon('download', 13)}<span>${P.backup}</span></button>
+              <button class="btn sm ghost" id="progress-import" title="${P.restoreTitle}">${icon('upload', 13)}<span>${P.restore}</span></button>
+              <input type="file" id="progress-file" accept=".json,application/json" hidden />
+              <button class="btn ghost icon" id="modal-close" aria-label="${isPl ? 'Zamknij' : 'Close'}">${icon('x', 18)}</button>
+            </div>
           </div>
 
           <!-- Workshop Career Bar -->
@@ -180,10 +188,49 @@ export class TicketsModalController {
     `;
   }
 
+  /** Player progress lives only in localStorage: let the player keep a copy. */
+  private downloadProgress(): void {
+    let file: ReturnType<typeof exportProgress>;
+    try {
+      const career = unsavedWorkshopProfileJson();
+      file = exportProgress(localStorage, new Date(), career ? { openbreadboard_workshop_profile: career } : {});
+    } catch {
+      this.ctx.toast(i18n().progress.exportFailed, 'danger');
+      return;
+    }
+    const url = URL.createObjectURL(new Blob([JSON.stringify(file, null, 2) + '\n'], { type: 'application/json' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `openbreadboard-progress-${file.exportedAt.slice(0, 10)}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  private async restoreProgress(f: File): Promise<void> {
+    const P = i18n().progress;
+    if (!confirm(P.confirmRestore)) return;
+    try {
+      importProgress(localStorage, await f.text());
+    } catch (e) {
+      const why = e instanceof ProgressImportError ? P.reason(e.code, e.key) : e instanceof Error ? e.message : String(e);
+      this.ctx.toast(P.restoreFailed(why), 'danger');
+      return;
+    }
+    // the bench keeps solved boards and the career in memory: reload so everything reads the restored data
+    location.reload();
+  }
+
   private bindEvents(): void {
     const root = this.ctx.modalRootEl;
 
     root.querySelector('#modal-close')?.addEventListener('click', () => this.ctx.onClose());
+    root.querySelector('#progress-export')?.addEventListener('click', () => this.downloadProgress());
+    const fileEl = root.querySelector<HTMLInputElement>('#progress-file');
+    root.querySelector('#progress-import')?.addEventListener('click', () => fileEl?.click());
+    fileEl?.addEventListener('change', () => {
+      const f = fileEl.files?.[0];
+      if (f) void this.restoreProgress(f);
+    });
     root.querySelector('#modal-backdrop')?.addEventListener('click', (e) => {
       if (this.ctx.isSuppressModalBgClose?.()) {
         this.ctx.resetSuppressModalBgClose?.();

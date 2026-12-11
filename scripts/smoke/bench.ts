@@ -6,7 +6,12 @@
 import { preview } from 'vite';
 import { chromium } from 'playwright-core';
 
-const CHROME = process.env.CHROME_PATH ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+// macOS: local Chrome with Metal. Linux/CI: Playwright's Chromium (CHROME_PATH) on the SwiftShader software WebGPU adapter.
+const MAC = process.platform === 'darwin';
+const CHROME = process.env.CHROME_PATH ?? (MAC ? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' : undefined);
+const GPU_ARGS = MAC
+  ? ['--enable-unsafe-webgpu', '--use-angle=metal']
+  : ['--enable-unsafe-webgpu', '--enable-features=Vulkan', '--use-vulkan=swiftshader', '--use-webgpu-adapter=swiftshader', '--use-angle=swiftshader', '--no-sandbox'];
 const PORT = 4199;
 
 function assert(c: unknown, msg: string): asserts c { if (!c) throw new Error(msg); }
@@ -18,7 +23,7 @@ async function main(): Promise<void> {
     try { await fetch(`${BASE}/app.html`); break; } catch { await new Promise((r) => setTimeout(r, 100)); }
     if (i === 49) throw new Error(`vite preview never became ready at ${BASE}`);
   }
-  const browser = await chromium.launch({ executablePath: CHROME, headless: true, args: ['--enable-unsafe-webgpu', '--use-angle=metal'] });
+  const browser = await chromium.launch({ executablePath: CHROME, headless: true, args: GPU_ARGS });
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
   const jsChunkRequests = new Set<string>();
   const problems: string[] = [];
@@ -27,6 +32,16 @@ async function main(): Promise<void> {
   page.on('request', (r) => { if (r.url().endsWith('.js')) jsChunkRequests.add(r.url().split('/').pop()!); });
 
   try {
+    // 0. The homepage and the /en/ mirror load without script errors.
+    for (const path of ['/', '/en/']) {
+      const res = await page.goto(`${BASE}${path}`);
+      assert(res?.ok(), `${path} returned HTTP ${res?.status()}`);
+      await page.waitForLoadState('networkidle');
+    }
+    assert(problems.length === 0, `homepage errors: ${problems.join(' | ')}`);
+    console.log('home ok: /, /en/');
+    jsChunkRequests.clear();
+
     // 1. The bench boots and renders (WebGPU canvas visible, no failure card).
     await page.goto(`${BASE}/app.html`);
     await page.waitForSelector('canvas', { timeout: 15000 });
