@@ -2,6 +2,7 @@ import { describe, it, beforeEach } from 'node:test';
 import { builtinScenarios } from '../src/scenarios/builtin';
 import {
   SERVICE_TICKETS,
+  normalizeWorkshopProfile,
   getTicketById,
   getTicketByScenarioId,
   getCurrentRank,
@@ -126,5 +127,30 @@ describe('Workshop Service Tickets & Career System', () => {
     for (const ticket of SERVICE_TICKETS) {
       assert(scenarios.has(ticket.scenarioId), `Missing scenario for ${ticket.id}: ${ticket.scenarioId}`);
     }
+  });
+});
+
+describe('normalizeWorkshopProfile', () => {
+  it('drops markup, unknown tickets and out-of-range values from a tampered or imported profile', () => {
+    const id = SERVICE_TICKETS[0].id;
+    const p = normalizeWorkshopProfile({
+      reputationScore: '<img src=x onerror=alert(1)>',
+      totalFunds: '9e9',
+      activeTicketId: '<script>',
+      completedTickets: {
+        [id]: { netProfit: '<img src=x onerror=alert(1)>', stars: 1e9, moves: -4, completedAt: '<b>' },
+        'not-a-ticket': { netProfit: 1 },
+      },
+    });
+    assert(p.reputationScore === 0, 'p.reputationScore');
+    assert(p.totalFunds === 100, 'p.totalFunds');
+    assert(p.activeTicketId === null, 'p.activeTicketId');
+    const rec = p.completedTickets[id];
+    assert(rec, 'expected rec');
+    assert(rec.netProfit === 0, 'rec.netProfit');
+    assert(rec.stars === 5, 'rec.stars');
+    assert(rec.moves === 0, 'rec.moves');
+    assert(rec.completedAt === new Date(0).toISOString(), 'rec.completedAt');
+    assert(!('not-a-ticket' in p.completedTickets), 'unknown ticket dropped');
   });
 });

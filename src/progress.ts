@@ -35,7 +35,7 @@ export interface ProgressFile {
   data: Record<string, string>;
 }
 
-type KV = Pick<Storage, 'getItem' | 'setItem'>;
+type KV = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 
 export function exportProgress(storage: KV, now = new Date()): ProgressFile {
   const data: Record<string, string> = {};
@@ -47,8 +47,10 @@ export function exportProgress(storage: KV, now = new Date()): ProgressFile {
 }
 
 /**
- * Checks a progress file and writes it to storage. Throws with a readable reason (and writes
- * nothing) if the file is not a valid progress backup. Returns how many entries were restored.
+ * Checks a progress file and makes it the current progress: every progress key (and its legacy
+ * names) not in the file is cleared, so nothing from the old progress mixes in. Throws with a
+ * readable reason, leaving storage as it was, if the file is invalid or a write fails.
+ * Returns how many entries were restored.
  */
 export function importProgress(storage: KV, text: string): number {
   let parsed: unknown;
@@ -78,6 +80,22 @@ export function importProgress(storage: KV, text: string): number {
     }
     entries.push([key, value]);
   }
-  for (const [key, value] of entries) storage.setItem(key, value);
+  const allKeys = [...PROGRESS_KEYS, ...Object.values(LEGACY_KEYS).flat()];
+  const before = new Map(allKeys.map((k) => [k, storage.getItem(k)]));
+  try {
+    for (const key of allKeys) storage.removeItem(key);
+    for (const [key, value] of entries) storage.setItem(key, value);
+  } catch (e) {
+    // e.g. storage quota: put the previous progress back
+    for (const [key, value] of before) {
+      try {
+        if (value === null) storage.removeItem(key);
+        else storage.setItem(key, value);
+      } catch {
+        // best effort
+      }
+    }
+    throw new Error(`could not write to browser storage (${e instanceof Error ? e.message : String(e)})`);
+  }
   return entries.length;
 }

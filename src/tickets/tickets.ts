@@ -529,6 +529,41 @@ export function resetWorkshopProfileForTest(): void {
   }
 }
 
+const finite = (v: unknown, fallback = 0): number => (typeof v === 'number' && Number.isFinite(v) ? v : fallback);
+
+/**
+ * The stored profile comes from localStorage or an imported backup file: keep only known tickets
+ * and numeric fields, so nothing from storage reaches the UI as markup.
+ */
+export function normalizeWorkshopProfile(raw: Record<string, unknown>): WorkshopProfile {
+  const known = new Set(SERVICE_TICKETS.map((t) => t.id));
+  const completedTickets: Record<string, TicketRecord> = {};
+  const done = raw.completedTickets;
+  if (done && typeof done === 'object' && !Array.isArray(done)) {
+    for (const [id, rec] of Object.entries(done as Record<string, unknown>)) {
+      if (!known.has(id) || !rec || typeof rec !== 'object') continue;
+      const r = rec as Record<string, unknown>;
+      const ticket = getTicketById(id)!;
+      completedTickets[id] = {
+        ticketId: id,
+        scenarioId: ticket.scenarioId,
+        completedAt: typeof r.completedAt === 'string' && !Number.isNaN(Date.parse(r.completedAt)) ? new Date(r.completedAt).toISOString() : new Date(0).toISOString(),
+        moves: Math.max(0, Math.round(finite(r.moves))),
+        stars: Math.min(5, Math.max(1, Math.round(finite(r.stars, 1)))),
+        payoutEarned: finite(r.payoutEarned),
+        partsCost: finite(r.partsCost),
+        netProfit: finite(r.netProfit),
+      };
+    }
+  }
+  return {
+    reputationScore: finite(Number(raw.reputationScore)),
+    totalFunds: finite(raw.totalFunds, 100), // starting fund
+    completedTickets,
+    activeTicketId: typeof raw.activeTicketId === 'string' && known.has(raw.activeTicketId) ? raw.activeTicketId : null,
+  };
+}
+
 export function getWorkshopProfile(): WorkshopProfile {
   try {
     const raw =
@@ -538,12 +573,7 @@ export function getWorkshopProfile(): WorkshopProfile {
     if (raw) {
       const parsed = JSON.parse(raw);
       if (typeof parsed === 'object' && parsed !== null) {
-        memProfile = {
-          reputationScore: Number(parsed.reputationScore) || 0,
-          totalFunds: typeof parsed.totalFunds === 'number' && Number.isFinite(parsed.totalFunds) ? parsed.totalFunds : 100, // starting fund
-          completedTickets: parsed.completedTickets || {},
-          activeTicketId: parsed.activeTicketId || null,
-        };
+        memProfile = normalizeWorkshopProfile(parsed);
         return structuredClone(memProfile);
       }
     }

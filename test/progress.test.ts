@@ -17,6 +17,7 @@ class MemStorage {
   map = new Map<string, string>();
   getItem(k: string) { return this.map.get(k) ?? null; }
   setItem(k: string, v: string) { this.map.set(k, v); }
+  removeItem(k: string) { this.map.delete(k); }
 }
 
 const src = new MemStorage();
@@ -48,5 +49,27 @@ throws(() => importProgress(bad, JSON.stringify({ format: 'other/1', data: {} })
 throws(() => importProgress(bad, JSON.stringify({ ...file, data: { ...file.data, pcbfix_solved: '{"a":1}' } })), 'wrong shape refused');
 throws(() => importProgress(bad, JSON.stringify({ ...file, data: { ...file.data, pcbfix_solver: 42 } })), 'non-string value refused');
 assert(bad.map.size === 0, 'a refused import writes nothing');
+
+// a restore replaces the progress: keys missing from the file (and legacy names) are cleared
+const old = new MemStorage();
+old.setItem('pcbfix_solver', 'legacy');
+old.setItem('deadboard_lang', 'pl');
+old.setItem('pcbfix_solved', '["builtin-other"]');
+importProgress(old, JSON.stringify({ ...file, data: { pcbfix_solved: '["builtin-first-light"]' } }));
+assert(old.getItem('pcbfix_solver') === null && old.getItem('deadboard_lang') === null, 'omitted keys cleared');
+assert(old.getItem('pcbfix_solved') === '["builtin-first-light"]', 'restored value written');
+
+// a failing write rolls back to the previous progress
+class QuotaStorage extends MemStorage {
+  override setItem(k: string, v: string) {
+    if (k === 'openbreadboard_lang') throw new Error('QuotaExceededError');
+    super.setItem(k, v);
+  }
+}
+const full = new QuotaStorage();
+full.map.set('pcbfix_solved', '["builtin-other"]');
+full.map.set('pcbfix_solver', 'legacy');
+throws(() => importProgress(full, JSON.stringify(file)), 'write failure reported');
+assert(full.getItem('pcbfix_solved') === '["builtin-other"]' && full.getItem('pcbfix_solver') === 'legacy', 'previous progress restored after a failed write');
 
 console.log('progress: export / import of player progress — ok');
