@@ -1,4 +1,4 @@
-import { getLang } from '../../i18n';
+import { getLang, t as i18n } from '../../i18n';
 import {
   SERVICE_TICKETS,
   getWorkshopProfile,
@@ -7,7 +7,7 @@ import {
   type ServiceTicket,
   type WorkshopProfile,
 } from '../../tickets/tickets';
-import { exportProgress, importProgress } from '../../progress';
+import { exportProgress, importProgress, ProgressImportError } from '../../progress';
 import { icon } from '../icons';
 
 export interface TicketsModalContext {
@@ -28,6 +28,7 @@ export class TicketsModalController {
 
   public render(): void {
     const isPl = getLang() === 'pl';
+    const P = i18n().progress;
     const profile = getWorkshopProfile();
     const rank = getCurrentRank(profile.reputationScore);
     const completedCount = Object.keys(profile.completedTickets).length;
@@ -62,8 +63,8 @@ export class TicketsModalController {
               </div>
             </div>
             <div style="display:flex;align-items:center;gap:6px;">
-              <button class="btn sm ghost" id="progress-export" title="${isPl ? 'Zapisz rozwiązane płytki, karierę i ustawienia do pliku JSON' : 'Save solved boards, career and settings to a JSON file'}">${icon('download', 13)}<span>${isPl ? 'Kopia postępu' : 'Back up progress'}</span></button>
-              <button class="btn sm ghost" id="progress-import" title="${isPl ? 'Wczytaj postęp z pliku kopii (zastępuje bieżący)' : 'Restore progress from a backup file (replaces the current one)'}">${icon('upload', 13)}<span>${isPl ? 'Przywróć' : 'Restore'}</span></button>
+              <button class="btn sm ghost" id="progress-export" title="${P.backupTitle}">${icon('download', 13)}<span>${P.backup}</span></button>
+              <button class="btn sm ghost" id="progress-import" title="${P.restoreTitle}">${icon('upload', 13)}<span>${P.restore}</span></button>
               <input type="file" id="progress-file" accept=".json,application/json" hidden />
               <button class="btn ghost icon" id="modal-close" aria-label="${isPl ? 'Zamknij' : 'Close'}">${icon('x', 18)}</button>
             </div>
@@ -188,7 +189,13 @@ export class TicketsModalController {
 
   /** Player progress lives only in localStorage: let the player keep a copy. */
   private downloadProgress(): void {
-    const file = exportProgress(localStorage);
+    let file: ReturnType<typeof exportProgress>;
+    try {
+      file = exportProgress(localStorage);
+    } catch {
+      this.ctx.toast(i18n().progress.exportFailed, 'danger');
+      return;
+    }
     const url = URL.createObjectURL(new Blob([JSON.stringify(file, null, 2) + '\n'], { type: 'application/json' }));
     const a = document.createElement('a');
     a.href = url;
@@ -198,13 +205,13 @@ export class TicketsModalController {
   }
 
   private async restoreProgress(f: File): Promise<void> {
-    const isPl = getLang() === 'pl';
-    if (!confirm(isPl ? 'Przywrócić postęp z tego pliku? Bieżący postęp zostanie zastąpiony, a strona przeładowana.' : 'Restore progress from this file? Your current progress is replaced and the page reloads.')) return;
+    const P = i18n().progress;
+    if (!confirm(P.confirmRestore)) return;
     try {
       importProgress(localStorage, await f.text());
     } catch (e) {
-      const why = e instanceof Error ? e.message : String(e);
-      this.ctx.toast(isPl ? `Nie udało się wczytać kopii postępu: ${why}` : `Could not restore progress: ${why}`, 'danger');
+      const why = e instanceof ProgressImportError ? P.reason(e.code, e.key) : e instanceof Error ? e.message : String(e);
+      this.ctx.toast(P.restoreFailed(why), 'danger');
       return;
     }
     // the bench keeps solved boards and the career in memory: reload so everything reads the restored data

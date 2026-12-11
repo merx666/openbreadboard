@@ -37,6 +37,20 @@ export interface ProgressFile {
 
 type KV = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 
+export type ProgressImportErrorCode = 'not-json' | 'wrong-format' | 'no-data' | 'bad-value' | 'storage';
+
+/** An import that was refused; `code` (and `key`) let the UI explain it in the player's language. */
+export class ProgressImportError extends Error {
+  constructor(
+    readonly code: ProgressImportErrorCode,
+    message: string,
+    readonly key?: string,
+  ) {
+    super(message);
+    this.name = 'ProgressImportError';
+  }
+}
+
 export function exportProgress(storage: KV, now = new Date()): ProgressFile {
   const data: Record<string, string> = {};
   for (const key of PROGRESS_KEYS) {
@@ -57,26 +71,26 @@ export function importProgress(storage: KV, text: string): number {
   try {
     parsed = JSON.parse(text);
   } catch {
-    throw new Error('not a JSON file');
+    throw new ProgressImportError('not-json', 'not a JSON file');
   }
   const file = parsed as Partial<ProgressFile> | null;
-  if (!file || typeof file !== 'object' || file.format !== PROGRESS_FORMAT) throw new Error(`not an ${PROGRESS_FORMAT} file`);
-  if (!file.data || typeof file.data !== 'object' || Array.isArray(file.data)) throw new Error('missing data');
+  if (!file || typeof file !== 'object' || file.format !== PROGRESS_FORMAT) throw new ProgressImportError('wrong-format', `not an ${PROGRESS_FORMAT} file`);
+  if (!file.data || typeof file.data !== 'object' || Array.isArray(file.data)) throw new ProgressImportError('no-data', 'missing data');
 
   const known = new Set<string>(PROGRESS_KEYS);
   const entries: [string, string][] = [];
   for (const [key, value] of Object.entries(file.data)) {
     if (!known.has(key)) continue; // ignore keys from newer versions
-    if (typeof value !== 'string' || value.length > MAX_VALUE_LENGTH) throw new Error(`invalid value for ${key}`);
+    if (typeof value !== 'string' || value.length > MAX_VALUE_LENGTH) throw new ProgressImportError('bad-value', `invalid value for ${key}`, key);
     const shape = JSON_SHAPES[key as (typeof PROGRESS_KEYS)[number]];
     if (shape) {
       let v: unknown;
       try {
         v = JSON.parse(value);
       } catch {
-        throw new Error(`invalid value for ${key}`);
+        throw new ProgressImportError('bad-value', `invalid value for ${key}`, key);
       }
-      if (!shape(v)) throw new Error(`invalid value for ${key}`);
+      if (!shape(v)) throw new ProgressImportError('bad-value', `invalid value for ${key}`, key);
     }
     entries.push([key, value]);
   }
@@ -102,7 +116,7 @@ export function importProgress(storage: KV, text: string): number {
         // best effort
       }
     }
-    throw new Error(`could not write to browser storage (${e instanceof Error ? e.message : String(e)})`);
+    throw new ProgressImportError('storage', `could not write to browser storage (${e instanceof Error ? e.message : String(e)})`);
   }
   return entries.length;
 }

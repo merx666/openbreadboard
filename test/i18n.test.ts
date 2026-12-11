@@ -120,6 +120,8 @@ assert(onlyPl.length === 0 && onlyEn.length === 0, `i18n key mismatch: PL-only $
 // Mods and feedback dialogs are translated
 assert(DICT_PL.mods.title === 'Mody' && DICT_EN.mods.title === 'Mods', 'Mods dialog title in both languages');
 assert(DICT_PL.mods.warnings(2) === 'ostrzeżenia: 2' && DICT_EN.mods.warnings(2) === '2 warnings', 'Mods warning count formatter');
+assert(DICT_PL.progress.reason('bad-value', 'pcbfix_solved') === 'nieprawidłowa wartość pcbfix_solved', 'Progress import reason in Polish');
+assert(DICT_EN.progress.reason('not-json') === 'not a JSON file', 'Progress import reason in English');
 assert(DICT_PL.mods.origin('Installed') === 'Zainstalowany' && DICT_EN.mods.origin('Installed') === 'Installed', 'Mod source label');
 assert(DICT_PL.feedback.send === 'Wyślij' && DICT_EN.feedback.send === 'Send', 'Feedback send button in both languages');
 

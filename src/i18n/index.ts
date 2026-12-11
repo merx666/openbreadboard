@@ -213,6 +213,32 @@ export interface I18nDict {
     sent: string;
     sendFailed: (err: string) => string;
   };
+  progress: {
+    backup: string;
+    backupTitle: string;
+    restore: string;
+    restoreTitle: string;
+    confirmRestore: string;
+    restoreFailed: (reason: string) => string;
+    exportFailed: string;
+    /** why an import was refused, from ProgressImportError.code */
+    reason: (code: string, key?: string) => string;
+  };
+  webgpu: {
+    unavailable: string;
+    stillStuck: string;
+    general: string;
+    electronLinux: string;
+    electron: string;
+    ios: string;
+    androidFirefox: string;
+    android: string;
+    linuxChromium: string;
+    firefoxWindowsOld: (ver: number) => string;
+    firefoxMacOld: (ver: number) => string;
+    firefoxDisabled: (ver: number) => string;
+    firefoxBlocked: string;
+  };
 }
 
 export const DICT_PL: I18nDict = {
@@ -655,6 +681,38 @@ export const DICT_PL: I18nDict = {
     sent: 'Dziękujemy! Wiadomość została wysłana.',
     sendFailed: (err) => `Nie udało się wysłać (${err}). Spróbuj ponownie za chwilę.`,
   },
+  progress: {
+    backup: 'Kopia postępu',
+    backupTitle: 'Zapisz rozwiązane płytki, karierę i ustawienia do pliku JSON',
+    restore: 'Przywróć',
+    restoreTitle: 'Wczytaj postęp z pliku kopii (zastępuje bieżący)',
+    confirmRestore: 'Przywrócić postęp z tego pliku? Bieżący postęp zostanie zastąpiony, a strona przeładowana.',
+    restoreFailed: (reason) => `Nie udało się wczytać kopii postępu: ${reason}`,
+    exportFailed: 'Nie udało się odczytać postępu z pamięci przeglądarki.',
+    reason: (code, key) =>
+      ({
+        'not-json': 'to nie jest plik JSON',
+        'wrong-format': 'to nie jest plik kopii postępu OpenBreadboard',
+        'no-data': 'w pliku brakuje danych',
+        'bad-value': `nieprawidłowa wartość ${key ?? ''}`.trim(),
+        storage: 'brak miejsca lub dostępu do pamięci przeglądarki; poprzedni postęp został przywrócony',
+      })[code] ?? code,
+  },
+  webgpu: {
+    unavailable: 'WebGPU jest niedostępne',
+    stillStuck: 'Nadal nie działa? Napisz do nas',
+    general: 'OpenBreadboard renderuje stół warsztatowy przez WebGPU: użyj Chrome lub Edge 113+, Safari 26+ albo Firefoksa 141+ (Windows) / 145+ (Mac z Apple silicon).',
+    electronLinux: 'Aplikacja desktopowa renderuje przez WebGPU na Vulkanie. Zainstaluj lub zaktualizuj sterownik Vulkan dla swojej karty graficznej (vulkaninfo powinno ją wyświetlić), a potem uruchom OpenBreadboard ponownie.',
+    electron: 'Aplikacja desktopowa renderuje przez WebGPU, które wymaga karty graficznej i sterownika z obsługą DirectX 12 (Windows) lub Metal (macOS). Zaktualizuj sterownik karty graficznej i uruchom OpenBreadboard ponownie.',
+    ios: 'Na iPhonie i iPadzie WebGPU wymaga iOS / iPadOS 26 lub nowszego (w Safari i w każdej innej przeglądarce). Zaktualizuj system w Ustawienia → Ogólne → Uaktualnienia. Na iOS 18 można je włączyć w Ustawienia → Aplikacje → Safari → Zaawansowane → Flagi funkcji → WebGPU.',
+    androidFirefox: 'Firefox na Androida nie obsługuje jeszcze WebGPU: otwórz OpenBreadboard w Chrome.',
+    android: 'Na Androidzie WebGPU wymaga Chrome 121 lub nowszego na Androidzie 12+ z obsługiwanym GPU (większość telefonów z Qualcomm Adreno i ARM Mali). Zaktualizuj Chrome w Sklepie Play i spróbuj ponownie.',
+    linuxChromium: 'Na Linuksie Chrome i Edge włączają WebGPU tylko dla niektórych sterowników graficznych. Otwórz chrome://flags, włącz „Unsafe WebGPU Support” i „Vulkan”, a następnie uruchom przeglądarkę ponownie; albo użyj Firefoksa z dom.webgpu.enabled ustawionym na true w about:config. Upewnij się, że masz zainstalowany sterownik Vulkan (vulkaninfo powinno wyświetlić Twoje GPU).',
+    firefoxWindowsOld: (ver) => `Firefox ${ver} nie ma jeszcze WebGPU: zaktualizuj Firefoksa (od wersji 141 jest włączone na Windows) albo użyj Chrome / Edge.`,
+    firefoxMacOld: (ver) => `Firefox ${ver} nie ma jeszcze WebGPU na macOS: zaktualizuj Firefoksa (od wersji 145 jest włączone na Macach z Apple silicon) albo użyj Chrome / Safari.`,
+    firefoxDisabled: (ver) => `Firefox ${ver} ma WebGPU wyłączone na tym systemie (na razie Linux i Maki z procesorem Intel). Użyj Chrome albo włącz je: otwórz about:config, ustaw dom.webgpu.enabled na true i przeładuj stronę.`,
+    firefoxBlocked: 'Firefox ma WebGPU, ale nie udostępnił go dla tej karty graficznej lub sterownika. Zaktualizuj sterownik i upewnij się, że akceleracja sprzętowa jest włączona (Ustawienia → Wydajność), albo użyj Chrome. Przyczynę pokazuje about:support → WebGPU.',
+  },
 };
 
 export const DICT_EN: I18nDict = {
@@ -1031,6 +1089,38 @@ export const DICT_EN: I18nDict = {
     sending: 'Sending…',
     sent: 'Thank you! Your message was sent.',
     sendFailed: (err) => `Could not send (${err}). Please try again in a moment.`,
+  },
+  progress: {
+    backup: 'Back up progress',
+    backupTitle: 'Save solved boards, career and settings to a JSON file',
+    restore: 'Restore',
+    restoreTitle: 'Restore progress from a backup file (replaces the current one)',
+    confirmRestore: 'Restore progress from this file? Your current progress is replaced and the page reloads.',
+    restoreFailed: (reason) => `Could not restore progress: ${reason}`,
+    exportFailed: 'Could not read your progress from browser storage.',
+    reason: (code, key) =>
+      ({
+        'not-json': 'not a JSON file',
+        'wrong-format': 'not an OpenBreadboard progress backup',
+        'no-data': 'the file has no data',
+        'bad-value': `invalid value for ${key ?? ''}`.trim(),
+        storage: 'browser storage is full or unavailable; your previous progress was put back',
+      })[code] ?? code,
+  },
+  webgpu: {
+    unavailable: 'WebGPU is not available',
+    stillStuck: 'Still stuck? Tell us',
+    general: 'OpenBreadboard renders the bench with WebGPU: use Chrome or Edge 113+, Safari 26+, or Firefox 141+ (Windows) / 145+ (Mac with Apple silicon).',
+    electronLinux: 'The desktop app renders with WebGPU on Vulkan. Install or update the Vulkan driver for your graphics card (vulkaninfo should list it), then restart OpenBreadboard.',
+    electron: 'The desktop app renders with WebGPU, which needs a graphics card and driver that support DirectX 12 (Windows) or Metal (macOS). Update the graphics driver and restart OpenBreadboard.',
+    ios: 'On iPhone and iPad, WebGPU needs iOS / iPadOS 26 or later (Safari, and every other browser there). Update in Settings → General → Software Update. On iOS 18 it can be switched on in Settings → Apps → Safari → Advanced → Feature Flags → WebGPU.',
+    androidFirefox: 'Firefox for Android has no WebGPU yet: open OpenBreadboard in Chrome instead.',
+    android: 'On Android, WebGPU needs Chrome 121 or later on Android 12+ with a supported GPU (most Qualcomm Adreno and ARM Mali phones). Update Chrome from the Play Store and try again.',
+    linuxChromium: 'On Linux, Chrome and Edge turn WebGPU on only for some graphics drivers. Open chrome://flags, enable "Unsafe WebGPU Support" and "Vulkan", and restart the browser; or use Firefox with dom.webgpu.enabled set to true in about:config. Make sure your Vulkan driver is installed (vulkaninfo should list your GPU).',
+    firefoxWindowsOld: (ver) => `Firefox ${ver} has no WebGPU yet: update Firefox (141+ enables it on Windows), or use Chrome / Edge.`,
+    firefoxMacOld: (ver) => `Firefox ${ver} has no WebGPU yet on macOS: update Firefox (145+ enables it on Apple-silicon Macs), or use Chrome / Safari.`,
+    firefoxDisabled: (ver) => `Firefox ${ver} ships WebGPU switched off on this system (Linux and Intel Macs, for now). Use Chrome, or turn it on: open about:config, set dom.webgpu.enabled to true, and reload.`,
+    firefoxBlocked: 'Firefox has WebGPU, but did not offer it for this graphics card or driver. Update the graphics driver and make sure hardware acceleration is on (Settings → Performance), or use Chrome. about:support → WebGPU shows the reason.',
   },
 };
 

@@ -439,16 +439,16 @@ export class PcbApp {
   }
 
   private showWebGpuError(msg: string) {
-    const pl = getLang() === 'pl';
+    const L = i18n().webgpu;
     this.mount.innerHTML = `
       <div class="webgpu-err">
         <div class="card">
-          <div class="card-title lg">${pl ? 'WebGPU jest niedostępne' : 'WebGPU is not available'}</div>
+          <div class="card-title lg">${L.unavailable}</div>
           <p class="text-2" style="margin:0">${this.esc(msg)}</p>
           <p class="muted" style="margin:0">${this.esc(webGpuHelp({ userAgent: navigator.userAgent, hasGpuApi: 'gpu' in navigator, maxTouchPoints: navigator.maxTouchPoints }, getLang()))}</p>
         </div>
         <div class="card">
-          <div class="card-title">${pl ? 'Nadal nie działa? Napisz do nas' : 'Still stuck? Tell us'}</div>
+          <div class="card-title">${L.stillStuck}</div>
           <div id="fb-host"></div>
         </div>
       </div>`;

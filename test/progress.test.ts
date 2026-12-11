@@ -1,5 +1,5 @@
 // Progress backup: export of solved boards / career / preferences and a validated import.
-import { exportProgress, importProgress, PROGRESS_FORMAT, recordSolved } from '../src/progress';
+import { exportProgress, importProgress, PROGRESS_FORMAT, ProgressImportError, recordSolved } from '../src/progress';
 
 function assert(c: unknown, m: string): asserts c {
   if (!c) throw new Error(m);
@@ -104,6 +104,14 @@ assert(cap.getItem('openbreadboard_workshop_profile') === null, 'partial import 
   const stored = JSON.parse(s.getItem('pcbfix_solved') ?? '[]') as string[];
   assert(['restored-elsewhere', 'a', 'b'].every((x) => stored.includes(x) && b.has(x)), 'earlier failed solve written with the next one');
   assert(pending.size === 0, 'pending cleared after a successful write');
+}
+
+// refused imports carry a code the UI translates
+try {
+  importProgress(new MemStorage(), JSON.stringify({ ...file, data: { pcbfix_solved: '{"a":1}' } }));
+  throw new Error('expected a refusal');
+} catch (e) {
+  assert(e instanceof ProgressImportError && e.code === 'bad-value' && e.key === 'pcbfix_solved', 'refusal code and key');
 }
 
 console.log('progress: export / import of player progress — ok');
