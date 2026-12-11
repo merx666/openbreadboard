@@ -516,9 +516,14 @@ export const SERVICE_TICKETS: ServiceTicket[] = [
 const WORKSHOP_STORAGE_KEY = 'openbreadboard_workshop_profile';
 const LEGACY_WORKSHOP_STORAGE_KEY = 'deadboard_workshop_profile';
 let memProfile: WorkshopProfile | null = null;
+/** True while memProfile holds changes that could not be written to localStorage. */
+let memProfileUnsaved = false;
+
+const defaultProfile = (): WorkshopProfile => ({ reputationScore: 0, totalFunds: 100, completedTickets: {}, activeTicketId: null });
 
 export function resetWorkshopProfileForTest(): void {
   memProfile = null;
+  memProfileUnsaved = false;
   try {
     if (typeof localStorage !== 'undefined') {
       localStorage.removeItem(WORKSHOP_STORAGE_KEY);
@@ -566,28 +571,26 @@ export function normalizeWorkshopProfile(raw: Record<string, unknown>): Workshop
 
 export function getWorkshopProfile(): WorkshopProfile {
   try {
-    const raw =
-      typeof localStorage !== 'undefined'
-        ? (localStorage.getItem(WORKSHOP_STORAGE_KEY) ?? localStorage.getItem(LEGACY_WORKSHOP_STORAGE_KEY))
-        : null;
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (typeof parsed === 'object' && parsed !== null) {
-        memProfile = normalizeWorkshopProfile(parsed);
+    if (typeof localStorage !== 'undefined') {
+      const raw = localStorage.getItem(WORKSHOP_STORAGE_KEY) ?? localStorage.getItem(LEGACY_WORKSHOP_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (typeof parsed === 'object' && parsed !== null) {
+          memProfile = normalizeWorkshopProfile(parsed);
+          memProfileUnsaved = false;
+          return structuredClone(memProfile);
+        }
+      } else if (!memProfileUnsaved) {
+        // storage was read and holds no career (e.g. a progress restore in another tab cleared it):
+        // start fresh instead of bringing back this tab's cached profile
+        memProfile = defaultProfile();
         return structuredClone(memProfile);
       }
     }
   } catch {
     // fallback to in-memory profile
   }
-  if (!memProfile) {
-    memProfile = {
-      reputationScore: 0,
-      totalFunds: 100,
-      completedTickets: {},
-      activeTicketId: null,
-    };
-  }
+  if (!memProfile) memProfile = defaultProfile();
   return structuredClone(memProfile);
 }
 
@@ -596,9 +599,11 @@ export function saveWorkshopProfile(profile: WorkshopProfile): void {
   try {
     if (typeof localStorage !== 'undefined') {
       localStorage.setItem(WORKSHOP_STORAGE_KEY, JSON.stringify(profile));
+      memProfileUnsaved = false;
     }
   } catch {
-    // Ignore storage issues
+    // keep the in-memory profile as the source of truth until a write succeeds
+    memProfileUnsaved = true;
   }
 }
 

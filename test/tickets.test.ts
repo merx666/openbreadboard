@@ -11,6 +11,7 @@ import {
   completeTicket,
   calculateTicketScore,
   resetWorkshopProfileForTest,
+  saveWorkshopProfile,
   WORKSHOP_RANKS,
 } from '../src/tickets/tickets';
 
@@ -152,5 +153,38 @@ describe('normalizeWorkshopProfile', () => {
     assert(rec.moves === 0, 'rec.moves');
     assert(rec.completedAt === new Date(0).toISOString(), 'rec.completedAt');
     assert(!('not-a-ticket' in p.completedTickets), 'unknown ticket dropped');
+  });
+});
+
+describe('workshop profile and shared storage', () => {
+  it('drops a cached career once storage no longer has one, unless the last save failed', () => {
+    const g = globalThis as { localStorage?: Storage };
+    const map = new Map<string, string>();
+    let failWrites = false;
+    g.localStorage = {
+      getItem: (k: string) => map.get(k) ?? null,
+      setItem: (k: string, v: string) => { if (failWrites) throw new Error('QuotaExceededError'); map.set(k, v); },
+      removeItem: (k: string) => { map.delete(k); },
+      clear: () => map.clear(),
+      key: () => null,
+      length: 0,
+    } as Storage;
+    try {
+      resetWorkshopProfileForTest();
+      saveWorkshopProfile({ reputationScore: 300, totalFunds: 900, completedTickets: {}, activeTicketId: null });
+      assert(getWorkshopProfile().totalFunds === 900, 'saved career is read back');
+
+      // another tab restored a backup without a career: this tab must not bring the old one back
+      map.clear();
+      assert(getWorkshopProfile().totalFunds === 100, 'cleared storage gives a fresh career');
+
+      // a save that could not be written stays the source of truth in this tab
+      failWrites = true;
+      saveWorkshopProfile({ reputationScore: 50, totalFunds: 420, completedTickets: {}, activeTicketId: null });
+      assert(getWorkshopProfile().totalFunds === 420, 'unsaved in-memory career kept');
+    } finally {
+      resetWorkshopProfileForTest();
+      delete g.localStorage;
+    }
   });
 });
