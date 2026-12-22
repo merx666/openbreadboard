@@ -1,6 +1,31 @@
 OpenBreadboard
 Copyright 2026 The OpenBreadboard authors
 
+This product is a modified version of DEADBOARD:
+
+  DEADBOARD
+  Copyright 2026 The DEADBOARD authors
+  https://github.com/tholtman1-del/deadboard
+  Licensed under the Apache License, Version 2.0
+
+It is based on DEADBOARD commit 353bd3a6f5bf30aaf7e766dbb62cc736c4087888 (17 November 2026).
+The circuit solver, the bench instruments, the thermal model, the WebGPU renderer and the KiCad and
+OpenBoardView importers come from DEADBOARD.
+
+The OpenBreadboard authors have changed files from DEADBOARD and added new ones since then.
+The main changes are:
+
+- new name and branding, home page and search pages
+- Polish translation and language switch
+- board creator with design rule checks and a 45-degree autorouter
+- RS-274X Gerber and Excellon drill export
+- parts catalog and board presets
+- workshop service tickets and saved progress
+- workbench code split into separate panels, dialogs and tools
+
+Comparing this repository with that commit shows every change. OpenBreadboard is a separate
+project and is not endorsed by the DEADBOARD authors.
+
 This product is licensed under the Apache License, Version 2.0 (see LICENSE).
 
 Third-party material distributed with it keeps its own licence:
