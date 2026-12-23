@@ -37,6 +37,8 @@
 **OpenBreadboard** kładzie płytkę drukowaną na Twoim stole warsztatowym i oddaje w Twoje ręce pełen zestaw narzędzi projektowych i pomiarowych technika elektronika. 
 Mierzysz, analizujesz schemat ideowy, wykonujesz rework i weryfikujesz naprawę. Obwód jest rozwiązywany przez rzeczywisty silnik symulacji typu **SPICE / MNA**, więc mierniki wskazują prawdziwe stany fizyczne obwodu, a nie z góry oskryptowane odpowiedzi.
 
+Projekt jest zmodyfikowaną wersją [DEADBOARD](https://github.com/tholtman1-del/deadboard) (Apache-2.0). Stamtąd pochodzą m.in. silnik obwodów, przyrządy i renderer WebGPU. Listę zmian zawiera [NOTICE](NOTICE).
+
 ### 🛠️ Główne Funkcje i Przyrządy
 - **Prawdziwe przyrządy laboratoryjne**:
   - **Multimetr cyfrowy**: 6000 zliczeń, napięcie DC (V), rezystancja (Ω), test diody, pojemność (nF/µF), amperomierz w szeregu (10 A).
@@ -66,6 +68,8 @@ Mierzysz, analizujesz schemat ideowy, wykonujesz rework i weryfikujesz naprawę.
 
 OpenBreadboard puts a broken or custom circuit board on your bench and gives you the exact tools an electronics engineer and repair technician uses.
 The circuit runs on a SPICE-style simulator in a WebWorker, so meters reflect true electronic physics and Kirchhoff's laws.
+
+OpenBreadboard is a modified version of [DEADBOARD](https://github.com/tholtman1-del/deadboard) (Apache-2.0). The circuit solver, bench instruments and WebGPU renderer, among other parts, come from it. See [NOTICE](NOTICE) for the list of changes.
 
 - **Real bench instruments**: 6000-count DMM with audible piezo continuity buzzer (< 30 Ω), bench supply with OCP current limit & voltage injection, oscilloscope (Roll & Auto), thermal camera, freeze spray, isopropyl alcohol, and rosin flux method.
 - **Physical rework**: Soldering iron, hot-air station, desoldering wick, scalpel trace cutter, and kynar jumper wires.
